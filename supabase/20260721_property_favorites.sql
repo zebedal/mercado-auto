@@ -18,7 +18,8 @@ on public.property_favorites (visitor_id);
 
 alter table public.property_favorites enable row level security;
 
-create policy if not exists "members can view favorites for their properties"
+drop policy if exists "members can view favorites for their properties" on public.property_favorites;
+create policy "members can view favorites for their properties"
 on public.property_favorites for select
 to authenticated
 using (
@@ -29,3 +30,6 @@ using (
       and public.is_org_member(properties.organization_id)
   )
 );
+
+-- Refresh PostgREST schema cache after creating the table.
+notify pgrst, 'reload schema';

@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { PropertyApplicationShell } from "@/components/property-application-shell"
+import { createServerSupabaseClient } from "@/lib/supabase/server"
 import { getPublicPropertyBySlug } from "@/lib/supabase-data"
 
 type PropertyPageProps = {
@@ -30,5 +31,30 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
     notFound()
   }
 
-  return <PropertyApplicationShell property={property} source={source} />
+  let isOwnerPreview = false
+
+  if (source === "supabase") {
+    const supabase = await createServerSupabaseClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (user) {
+      const { data: propertyOwner } = await supabase
+        .from("properties")
+        .select("organization_id")
+        .eq("id", property.id)
+        .maybeSingle<{ organization_id: string }>()
+
+      if (propertyOwner?.organization_id) {
+        const { data: isMember } = await supabase.rpc("is_org_member", {
+          target_organization_id: propertyOwner.organization_id,
+        })
+
+        isOwnerPreview = Boolean(isMember)
+      }
+    }
+  }
+
+  return <PropertyApplicationShell isOwnerPreview={isOwnerPreview} property={property} source={source} />
 }

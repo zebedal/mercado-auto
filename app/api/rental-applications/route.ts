@@ -1,5 +1,8 @@
 import { createClient } from "@supabase/supabase-js"
 
+import { createServerSupabaseClient } from "@/lib/supabase/server"
+import { applicationDocumentLabels, normalizeRequiredDocumentKinds } from "@/lib/application-documents"
+import type { ApplicationDocumentKind } from "@/lib/application-documents"
 import type { SubmissionType } from "@/lib/types"
 
 const applicationDocumentsBucket = "application-documents"
@@ -7,12 +10,15 @@ const maxDocumentSizeBytes = 5 * 1024 * 1024
 const allowedDocumentTypes = new Set(["application/pdf", "image/png", "image/jpeg"])
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-type DocumentKind = "income_proof" | "employment_contract" | "other"
+const documentLabels = applicationDocumentLabels
 
-const documentLabels: Record<DocumentKind, string> = {
-  income_proof: "Recibos de vencimento",
-  employment_contract: "Contrato de trabalho",
-  other: "Mapa de responsabilidades",
+type DocumentKind = ApplicationDocumentKind
+
+type ExistingApplicationRow = {
+  answers: Record<string, unknown> | null
+  id: string
+  status: string
+  submission_type: SubmissionType
 }
 
 function getText(formData: FormData, key: string) {
@@ -54,7 +60,8 @@ export async function POST(request: Request) {
   const propertyId = getText(formData, "propertyId")
   const submissionType = getText(formData, "submissionType") as SubmissionType
   const applicantFullName = getText(formData, "applicantFullName")
-  const applicantEmail = getText(formData, "applicantEmail")
+  const applicantEmail = getText(formData, "applicantEmail").toLowerCase()
+  const isFullApplication = submissionType === "full_application"
 
   if (!propertyId || !applicantFullName || !applicantEmail) {
     return Response.json({ error: "Preencha nome, email e imóvel." }, { status: 400 })
@@ -72,7 +79,71 @@ export async function POST(request: Request) {
     return Response.json({ error: "Tipo de candidatura inválido." }, { status: 400 })
   }
 
-  if (submissionType === "full_application") {
+  const { data: property, error: propertyError } = await serverClient.client
+    .from("properties")
+    .select("id,organization_id,required_document_kinds")
+    .eq("id", propertyId)
+    .single<{ id: string; organization_id: string; required_document_kinds: string[] | null }>()
+
+  if (propertyError || !property) {
+    return Response.json({ error: "Imóvel não encontrado." }, { status: 404 })
+  }
+
+  const authSupabase = await createServerSupabaseClient()
+  const {
+    data: { user },
+  } = await authSupabase.auth.getUser()
+
+  if (user) {
+    const { data: isOwnerMember } = await authSupabase.rpc("is_org_member", {
+      target_organization_id: property.organization_id,
+    })
+
+    if (isOwnerMember) {
+      return Response.json(
+        { error: "Não pode enviar pedido de visita ou candidatura para um imóvel da sua própria conta." },
+        { status: 403 }
+      )
+    }
+  }
+
+  const requestedDocumentKinds = normalizeRequiredDocumentKinds(property.required_document_kinds)
+  const requestedDocumentKindSet = new Set(requestedDocumentKinds)
+
+  const duplicateEmailResult = await serverClient.client
+    .from("rental_applications")
+    .select("id,status,submission_type,answers")
+    .eq("property_id", propertyId)
+    .ilike("applicant_email", applicantEmail)
+    .order("submitted_at", { ascending: false })
+    .limit(1)
+    .maybeSingle<ExistingApplicationRow>()
+
+  if (duplicateEmailResult.error) {
+    return Response.json({ error: duplicateEmailResult.error.message }, { status: 400 })
+  }
+
+  let existingApplication = duplicateEmailResult.data
+
+
+  const existingIsFullApplication = existingApplication?.submission_type === "full_application" || existingApplication?.status === "application_submitted"
+  const isUpgradeFromInterest = Boolean(existingApplication && !existingIsFullApplication && isFullApplication)
+
+  if (existingApplication && existingIsFullApplication) {
+    return Response.json(
+      { error: "Já existe uma candidatura completa registada para este imóvel." },
+      { status: 409 }
+    )
+  }
+
+  if (existingApplication && !isUpgradeFromInterest) {
+    return Response.json(
+      { error: "O seu pedido de visita já está registado para este imóvel." },
+      { status: 409 }
+    )
+  }
+
+  if (isFullApplication) {
     const monthlyIncome = Number(getText(formData, "monthlyIncome"))
 
     if (!getText(formData, "householdSummary")) {
@@ -99,7 +170,7 @@ export async function POST(request: Request) {
 
     const kind = key.replace("document:", "") as DocumentKind
 
-    if (!(kind in documentLabels)) {
+    if (!(kind in documentLabels) || !requestedDocumentKindSet.has(kind)) {
       return []
     }
 
@@ -123,13 +194,43 @@ export async function POST(request: Request) {
     }
   }
 
-  const applicationId = crypto.randomUUID()
-  const isFullApplication = submissionType === "full_application"
-  const monthlyIncome = getText(formData, "monthlyIncome")
+  if (documents.length > 0) {
+    const { error: bucketError } = await serverClient.client.storage.getBucket(applicationDocumentsBucket)
 
-  const { error: applicationError } = await serverClient.client.from("rental_applications").insert({
-    id: applicationId,
-    property_id: propertyId,
+    if (bucketError) {
+      return Response.json(
+        { error: `Não foi possível preparar o envio de documentos. Confirme que o bucket ${applicationDocumentsBucket} existe no Supabase.`, details: bucketError.message },
+        { status: 500 }
+      )
+    }
+  }
+
+  const applicationId = existingApplication?.id ?? crypto.randomUUID()
+  const monthlyIncome = getText(formData, "monthlyIncome")
+  const uploadedDocumentKinds = new Set(documents.map((document) => document.kind))
+  const hasRequestedDocuments = requestedDocumentKinds.length > 0
+  const hasAllRequestedDocuments = requestedDocumentKinds.every((kind) => uploadedDocumentKinds.has(kind))
+  const documentsStatus = !isFullApplication || !hasRequestedDocuments
+    ? "Sem documentos"
+    : uploadedDocumentKinds.size === 0
+      ? "Sem documentos"
+      : hasAllRequestedDocuments
+        ? "Completo"
+        : requestedDocumentKindSet.has("irs") && !uploadedDocumentKinds.has("irs")
+          ? "Falta IRS"
+          : requestedDocumentKindSet.has("income_proof") && !uploadedDocumentKinds.has("income_proof")
+            ? "Falta comprovativo"
+            : "Falta comprovativo"
+
+  const answers = {
+    ...(existingApplication?.answers ?? {}),
+    source: "public_property_page",
+    documents_status: documentsStatus,
+    requested_documents: requestedDocumentKinds.map((kind) => documentLabels[kind]),
+    uploaded_documents: documents.map((document) => documentLabels[document.kind]),
+  }
+
+  const applicationPayload = {
     status: isFullApplication ? "application_submitted" : "visit_requested",
     submission_type: submissionType,
     applicant_full_name: applicantFullName,
@@ -141,15 +242,23 @@ export async function POST(request: Request) {
     has_guarantor: isFullApplication ? getText(formData, "hasGuarantor") === "true" : null,
     desired_move_in_date: getText(formData, "desiredMoveInDate") || null,
     message: getText(formData, "message") || null,
-    answers: {
-      source: "public_property_page",
-      documents_status: documents.length > 0 ? "Completo" : isFullApplication ? "Falta comprovativo" : "Falta IRS",
-      uploaded_documents: documents.map((document) => documentLabels[document.kind]),
-    },
-  })
+    answers,
+    updated_at: new Date().toISOString(),
+  }
 
-  if (applicationError) {
-    return Response.json({ error: applicationError.message }, { status: 400 })
+  const applicationResult = existingApplication
+    ? await serverClient.client
+      .from("rental_applications")
+      .update(applicationPayload)
+      .eq("id", applicationId)
+    : await serverClient.client.from("rental_applications").insert({
+      id: applicationId,
+      property_id: propertyId,
+      ...applicationPayload,
+    })
+
+  if (applicationResult.error) {
+    return Response.json({ error: applicationResult.error.message }, { status: 400 })
   }
 
   if (documents.length > 0) {
@@ -191,5 +300,5 @@ export async function POST(request: Request) {
     }
   }
 
-  return Response.json({ id: applicationId })
+  return Response.json({ id: applicationId, submissionType })
 }

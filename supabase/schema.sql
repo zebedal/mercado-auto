@@ -62,6 +62,7 @@ create table public.properties (
   area_sqm integer check (area_sqm > 0),
   description text,
   public_notes text,
+  required_document_kinds text[] not null default array['other', 'income_proof', 'irs']::text[] check (required_document_kinds <@ array['income_proof', 'irs', 'employment_contract', 'other']::text[]),
   auto_delete_applications_after_days integer not null default 90 check (auto_delete_applications_after_days > 0),
   published_at timestamptz,
   created_at timestamptz not null default now(),

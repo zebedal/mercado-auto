@@ -19,7 +19,6 @@ import {
   ChevronRight,
   CircleCheck,
   FileText,
-  Heart,
   Home,
   KeyRound,
   Images,
@@ -32,16 +31,19 @@ import {
   X
 } from "lucide-react";
 
+import { APPLICATION_DOCUMENT_FIELDS } from "@/lib/application-documents";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { APP_ROUTES } from "@/lib/routes";
+import type { ApplicationDocumentKind } from "@/lib/application-documents";
 import type { RentalProperty, SubmissionType } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type PropertyApplicationShellProps = {
+  isOwnerPreview?: boolean;
   property: RentalProperty;
   source: "mock" | "supabase";
 };
@@ -56,12 +58,6 @@ type ApplicationFormValues = {
   hasGuarantor: string;
   desiredMoveInDate: string;
   message: string;
-};
-
-type RequiredDocument = {
-  kind: "income_proof" | "employment_contract" | "other";
-  label: string;
-  description: string;
 };
 
 type PropertyToast = {
@@ -116,24 +112,6 @@ const flowCopy: Record<
   }
 };
 
-const applicationDocumentFields: RequiredDocument[] = [
-  {
-    kind: "other",
-    label: "Mapa de responsabilidades",
-    description: "Documento emitido pelo Banco de Portugal."
-  },
-  {
-    kind: "income_proof",
-    label: "Recibos de vencimento",
-    description: "Um ou mais recibos recentes, se aplicável."
-  },
-  {
-    kind: "employment_contract",
-    label: "Contrato de trabalho",
-    description: "Ou outro comprovativo da situação profissional."
-  }
-];
-
 const acceptedDocumentTypes = ["application/pdf", "image/png", "image/jpeg"];
 const maxDocumentSizeBytes = 5 * 1024 * 1024;
 
@@ -170,21 +148,8 @@ function FieldLabel({
   );
 }
 
-function getOrCreateVisitorId() {
-  const storageKey = "casapronta.visitorId";
-  const existingVisitorId = window.localStorage.getItem(storageKey);
-
-  if (existingVisitorId) {
-    return existingVisitorId;
-  }
-
-  const visitorId = crypto.randomUUID();
-  window.localStorage.setItem(storageKey, visitorId);
-
-  return visitorId;
-}
-
 export function PropertyApplicationShell({
+  isOwnerPreview = false,
   property,
   source
 }: PropertyApplicationShellProps) {
@@ -196,14 +161,14 @@ export function PropertyApplicationShell({
     useState<SubmissionType>(defaultType);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
-  const [isFavorited, setIsFavorited] = useState(false);
-  const [isFavoritePending, setIsFavoritePending] = useState(false);
   const [toast, setToast] = useState<PropertyToast | null>(null);
   const [documentFiles, setDocumentFiles] = useState<
     Record<string, File | null>
   >({});
-  const [documentErrors, setDocumentErrors] = useState<Record<string, string | null>>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [documentErrors, setDocumentErrors] = useState<
+    Record<string, string | null>
+  >({});
+  const [submittedType, setSubmittedType] = useState<SubmissionType | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const {
@@ -233,82 +198,32 @@ export function PropertyApplicationShell({
     return ["interest", "full_application"] as SubmissionType[];
   }, [property.applicationMode]);
 
+  const requestedDocumentFields = useMemo(() => {
+    const requiredKinds = new Set(property.requiredDocumentKinds);
+
+    return APPLICATION_DOCUMENT_FIELDS.filter((documentField) =>
+      requiredKinds.has(documentField.kind)
+    );
+  }, [property.requiredDocumentKinds]);
+
   function showToast(nextToast: PropertyToast) {
     setToast(nextToast);
     window.setTimeout(() => setToast(null), 3200);
   }
 
-  useEffect(() => {
-    let isMounted = true;
-    const visitorId = getOrCreateVisitorId();
-    const params = new URLSearchParams({
-      propertyId: property.id,
-      visitorId
-    });
-
-    fetch(`/api/property-favorites?${params.toString()}`)
-      .then((response) => response.ok ? response.json() : null)
-      .then((result) => {
-        if (isMounted && typeof result?.favorited === "boolean") {
-          setIsFavorited(result.favorited);
-        }
-      })
-      .catch(() => {
-        // Silent on initial load; the explicit action still shows a toast if it fails.
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [property.id]);
-
-  async function toggleFavorite() {
-    const nextFavorited = !isFavorited;
-    const visitorId = getOrCreateVisitorId();
-
-    setIsFavoritePending(true);
-
-    try {
-      const response = await fetch("/api/property-favorites", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          propertyId: property.id,
-          visitorId,
-          favorited: nextFavorited
-        })
-      });
-      const result = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        throw new Error(result?.error ?? "Não foi possível atualizar os favoritos.");
-      }
-
-      setIsFavorited(Boolean(result?.favorited));
-      showToast({
-        type: "success",
-        title: result?.favorited ? "Adicionado aos favoritos" : "Removido dos favoritos",
-        description: result?.favorited
-          ? "Este imóvel ficou guardado neste dispositivo."
-          : "Este imóvel foi removido dos favoritos deste dispositivo."
-      });
-    } catch (error) {
-      showToast({
-        type: "error",
-        title: "Não foi possível guardar",
-        description: error instanceof Error ? error.message : "Tente novamente dentro de momentos."
-      });
-    } finally {
-      setIsFavoritePending(false);
-    }
-  }
-
   async function onSubmit(values: ApplicationFormValues) {
     setSubmitError(null);
 
+    if (isOwnerPreview) {
+      setSubmitError(
+        "Este imóvel pertence à sua conta, por isso não pode enviar uma candidatura."
+      );
+      return;
+    }
+
     const isFullApplication = submissionType === "full_application";
     const filesToUpload = isFullApplication
-      ? applicationDocumentFields.flatMap((documentField) => {
+      ? requestedDocumentFields.flatMap((documentField) => {
           const file = documentFiles[documentField.kind];
 
           return file ? [{ ...documentField, file }] : [];
@@ -361,12 +276,15 @@ export function PropertyApplicationShell({
       return;
     }
 
-    setSubmitted(true);
+    setSubmittedType(submissionType);
     setDocumentFiles({});
     reset();
   }
 
-    function updateDocumentFile(kind: RequiredDocument["kind"], fileList: FileList | null) {
+  function updateDocumentFile(
+    kind: ApplicationDocumentKind,
+    fileList: FileList | null
+  ) {
     const file = fileList?.[0] ?? null;
 
     if (!file) {
@@ -377,13 +295,19 @@ export function PropertyApplicationShell({
 
     if (file.size > maxDocumentSizeBytes) {
       setDocumentFiles((current) => ({ ...current, [kind]: null }));
-      setDocumentErrors((current) => ({ ...current, [kind]: "O ficheiro não pode exceder 5 MB." }));
+      setDocumentErrors((current) => ({
+        ...current,
+        [kind]: "O ficheiro não pode exceder 5 MB."
+      }));
       return;
     }
 
     if (file.type && !acceptedDocumentTypes.includes(file.type)) {
       setDocumentFiles((current) => ({ ...current, [kind]: null }));
-      setDocumentErrors((current) => ({ ...current, [kind]: "Use PDF, JPG ou PNG." }));
+      setDocumentErrors((current) => ({
+        ...current,
+        [kind]: "Use PDF, JPG ou PNG."
+      }));
       return;
     }
 
@@ -394,6 +318,7 @@ export function PropertyApplicationShell({
   const selectedCopy = flowCopy[submissionType];
   const selectedImage =
     property.imageUrls[selectedImageIndex] ?? property.imageUrls[0];
+  const hasGalleryThumbnails = property.imageUrls.length > 1;
 
   function showPreviousImage() {
     setSelectedImageIndex((current) =>
@@ -423,7 +348,7 @@ export function PropertyApplicationShell({
               className={cn(
                 "grid size-9 shrink-0 place-items-center rounded-full",
                 toast.type === "success"
-                  ? "bg-accent text-primary"
+                  ? "bg-emerald-50 text-emerald-600"
                   : "bg-red-50 text-red-600"
               )}
             >
@@ -435,7 +360,9 @@ export function PropertyApplicationShell({
             </span>
             <div>
               <p className="font-semibold text-foreground">{toast.title}</p>
-              <p className="mt-1 leading-5 text-slate-600">{toast.description}</p>
+              <p className="mt-1 leading-5 text-slate-600">
+                {toast.description}
+              </p>
             </div>
           </div>
         </motion.div>
@@ -467,28 +394,6 @@ export function PropertyApplicationShell({
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={toggleFavorite}
-              disabled={isFavoritePending}
-              aria-pressed={isFavorited}
-              className={cn(
-                "inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-60",
-                isFavorited
-                  ? "border-primary/25 bg-accent text-primary hover:bg-accent/80"
-                  : "border-slate-200 bg-white/70 text-foreground hover:border-primary/30 hover:bg-white"
-              )}
-            >
-              {isFavoritePending ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <Heart className={cn("size-4", isFavorited && "fill-current")} />
-              )}
-              <span className="hidden sm:inline">
-                {isFavorited ? "Favorito" : "Guardar"}
-              </span>
-            </button>
-
             <Link
               href={APP_ROUTES.home}
               className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white/70 px-4 text-sm font-medium text-foreground transition-colors hover:bg-white"
@@ -544,7 +449,12 @@ export function PropertyApplicationShell({
               variants={fadeUp}
               className="mt-8 overflow-hidden rounded-[2rem] border border-white/70 bg-white p-2 shadow-2xl shadow-slate-900/10"
             >
-              <div className="grid gap-2 lg:grid-cols-[1fr_220px]">
+              <div
+                className={cn(
+                  "grid gap-2",
+                  hasGalleryThumbnails && "lg:grid-cols-[1fr_220px]"
+                )}
+              >
                 <button
                   type="button"
                   onClick={() => setIsGalleryOpen(true)}
@@ -577,41 +487,43 @@ export function PropertyApplicationShell({
                   </div>
                 </button>
 
-                <div className="grid grid-cols-4 gap-2 lg:grid-cols-1">
-                  {property.imageUrls.slice(0, 4).map((imageUrl, index) => (
-                    <button
-                      key={imageUrl}
-                      type="button"
-                      onClick={() => {
-                        if (index === 3 && property.imageUrls.length > 4) {
-                          setIsGalleryOpen(true);
-                          return;
-                        }
+                {hasGalleryThumbnails ? (
+                  <div className="grid grid-cols-4 gap-2 lg:grid-cols-1">
+                    {property.imageUrls.slice(0, 4).map((imageUrl, index) => (
+                      <button
+                        key={`${imageUrl}-${index}`}
+                        type="button"
+                        onClick={() => {
+                          if (index === 3 && property.imageUrls.length > 4) {
+                            setIsGalleryOpen(true);
+                            return;
+                          }
 
-                        setSelectedImageIndex(index);
-                      }}
-                      className={cn(
-                        "group relative min-h-24 cursor-pointer overflow-hidden rounded-2xl bg-slate-100 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary/30 lg:min-h-0",
-                        selectedImageIndex === index
-                          ? "ring-2 ring-primary ring-offset-2 ring-offset-white"
-                          : "hover:ring-2 hover:ring-primary/35 hover:ring-offset-2 hover:ring-offset-white"
-                      )}
-                    >
-                      <Image
-                        src={imageUrl}
-                        alt={`${property.title} — miniatura ${index + 1}`}
-                        fill
-                        sizes="(max-width: 1024px) 25vw, 220px"
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                      {index === 3 && property.imageUrls.length > 4 && (
-                        <span className="absolute inset-0 grid place-items-center bg-slate-950/58 text-sm font-semibold text-white backdrop-blur-[1px]">
-                          +{property.imageUrls.length - 4} fotos
-                        </span>
-                      )}
-                    </button>
-                  ))}
-                </div>
+                          setSelectedImageIndex(index);
+                        }}
+                        className={cn(
+                          "group relative min-h-24 cursor-pointer overflow-hidden rounded-2xl bg-slate-100 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary/30 lg:min-h-0",
+                          selectedImageIndex === index
+                            ? "ring-2 ring-primary ring-offset-2 ring-offset-white"
+                            : "hover:ring-2 hover:ring-primary/35 hover:ring-offset-2 hover:ring-offset-white"
+                        )}
+                      >
+                        <Image
+                          src={imageUrl}
+                          alt={`${property.title} — miniatura ${index + 1}`}
+                          fill
+                          sizes="(max-width: 1024px) 25vw, 220px"
+                          className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        {index === 3 && property.imageUrls.length > 4 && (
+                          <span className="absolute inset-0 grid place-items-center bg-slate-950/58 text-sm font-semibold text-white backdrop-blur-[1px]">
+                            +{property.imageUrls.length - 4} fotos
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
               </div>
             </motion.div>
 
@@ -781,27 +693,61 @@ export function PropertyApplicationShell({
                     })}
                   </div>
 
-                  {submitted ? (
+                  {isOwnerPreview ? (
                     <motion.div
                       initial={{ opacity: 0, scale: 0.97 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      className="rounded-3xl border border-primary/20 bg-accent p-5"
+                      className="rounded-3xl border border-slate-200 bg-slate-50 p-5"
                     >
-                      <span className="grid size-10 place-items-center rounded-full bg-primary text-primary-foreground">
+                      <span className="grid size-10 place-items-center rounded-full bg-slate-900 text-white">
+                        <ShieldCheck className="size-5" />
+                      </span>
+                      <h3 className="mt-4 text-xl font-semibold">
+                        Pré-visualização do proprietário.
+                      </h3>
+                      <p className="mt-2 text-sm leading-6 text-slate-600">
+                        Este imóvel pertence à sua conta. Pode ver a página
+                        pública como os interessados a vêem, mas não pode enviar
+                        pedido de visita nem candidatura.
+                      </p>
+                      <Link
+                        href={APP_ROUTES.dashboard}
+                        className="mt-5 inline-flex h-10 items-center justify-center rounded-full bg-foreground px-4 text-sm font-medium text-white transition-colors hover:bg-foreground/90"
+                      >
+                        Voltar ao dashboard
+                      </Link>
+                    </motion.div>
+                  ) : submittedType ? (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.97 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="rounded-3xl border border-emerald-200 bg-emerald-50 p-5"
+                    >
+                      <span className="grid size-10 place-items-center rounded-full bg-emerald-600 text-white">
                         <Check className="size-5" />
                       </span>
-                      <h3 className="mt-4 text-xl font-semibold">Recebido.</h3>
+                      <h3 className="mt-4 text-xl font-semibold">
+                        {submittedType === "interest" ? "Pedido recebido." : "Candidatura recebida."}
+                      </h3>
                       <p className="mt-2 text-sm leading-6 text-slate-600">
-                        A sua informação ficou registada. O proprietário pode
-                        agora analisar o pedido e responder com próximos passos.
+                        {submittedType === "interest"
+                          ? "O seu pedido de visita ficou registado. Se quiser avançar já, pode completar a candidatura com os dados e documentos pedidos."
+                          : "A sua candidatura ficou registada com sucesso. O proprietário pode agora analisar a informação e responder com próximos passos."}
                       </p>
-                      <Button
-                        onClick={() => setSubmitted(false)}
-                        variant="outline"
-                        className="mt-5 h-10 rounded-full bg-white"
-                      >
-                        Enviar outro pedido
-                      </Button>
+                      {submittedType === "interest" && availableFlows.includes("full_application") ? (
+                        <Button
+                          type="button"
+                          onClick={() => {
+                            setSubmissionType("full_application");
+                            setSubmittedType(null);
+                            setSubmitError(null);
+                          }}
+                          className="mt-5 h-10 cursor-pointer rounded-full bg-foreground px-4 text-white hover:bg-foreground/90"
+                        >
+                          Completar candidatura
+                          <ArrowRight className="size-4" />
+                        </Button>
+                      ) : null}
                     </motion.div>
                   ) : (
                     <form
@@ -810,7 +756,8 @@ export function PropertyApplicationShell({
                       className="space-y-3"
                     >
                       <div className="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-600">
-                        Os campos marcados com <RequiredMark /> são obrigatórios.
+                        Os campos marcados com <RequiredMark /> são
+                        obrigatórios.
                       </div>
 
                       <label className="block">
@@ -818,7 +765,11 @@ export function PropertyApplicationShell({
                         <Input
                           id="applicantFullName"
                           aria-invalid={Boolean(errors.applicantFullName)}
-                          aria-describedby={errors.applicantFullName ? "applicantFullName-error" : undefined}
+                          aria-describedby={
+                            errors.applicantFullName
+                              ? "applicantFullName-error"
+                              : undefined
+                          }
                           autoComplete="name"
                           className="h-11 rounded-2xl bg-white"
                           placeholder="Ex: Mariana Costa"
@@ -826,12 +777,15 @@ export function PropertyApplicationShell({
                             required: "Indique o seu nome completo.",
                             minLength: {
                               value: 3,
-                              message: "O nome deve ter pelo menos 3 caracteres."
+                              message:
+                                "O nome deve ter pelo menos 3 caracteres."
                             }
                           })}
                         />
                         <span id="applicantFullName-error">
-                          <FieldError message={errors.applicantFullName?.message} />
+                          <FieldError
+                            message={errors.applicantFullName?.message}
+                          />
                         </span>
                       </label>
 
@@ -841,7 +795,11 @@ export function PropertyApplicationShell({
                           <Input
                             id="applicantEmail"
                             aria-invalid={Boolean(errors.applicantEmail)}
-                            aria-describedby={errors.applicantEmail ? "applicantEmail-error" : undefined}
+                            aria-describedby={
+                              errors.applicantEmail
+                                ? "applicantEmail-error"
+                                : undefined
+                            }
                             autoComplete="email"
                             className="h-11 rounded-2xl bg-white"
                             placeholder="nome@email.pt"
@@ -855,7 +813,9 @@ export function PropertyApplicationShell({
                             })}
                           />
                           <span id="applicantEmail-error">
-                            <FieldError message={errors.applicantEmail?.message} />
+                            <FieldError
+                              message={errors.applicantEmail?.message}
+                            />
                           </span>
                         </label>
 
@@ -864,31 +824,44 @@ export function PropertyApplicationShell({
                           <Input
                             id="applicantPhone"
                             aria-invalid={Boolean(errors.applicantPhone)}
-                            aria-describedby={errors.applicantPhone ? "applicantPhone-error" : undefined}
+                            aria-describedby={
+                              errors.applicantPhone
+                                ? "applicantPhone-error"
+                                : undefined
+                            }
                             autoComplete="tel"
                             className="h-11 rounded-2xl bg-white"
                             placeholder="Ex: 912 345 678"
                             {...register("applicantPhone", {
                               pattern: {
                                 value: /^[+()\d\s-]{9,20}$/,
-                                message: "Indique um contacto telefónico válido."
+                                message:
+                                  "Indique um contacto telefónico válido."
                               }
                             })}
                           />
                           <span id="applicantPhone-error">
-                            <FieldError message={errors.applicantPhone?.message} />
+                            <FieldError
+                              message={errors.applicantPhone?.message}
+                            />
                           </span>
                         </label>
                       </div>
 
                       <label className="block">
-                        <FieldLabel required={submissionType === "full_application"}>
+                        <FieldLabel
+                          required={submissionType === "full_application"}
+                        >
                           Agregado
                         </FieldLabel>
                         <Input
                           id="householdSummary"
                           aria-invalid={Boolean(errors.householdSummary)}
-                          aria-describedby={errors.householdSummary ? "householdSummary-error" : undefined}
+                          aria-describedby={
+                            errors.householdSummary
+                              ? "householdSummary-error"
+                              : undefined
+                          }
                           className="h-11 rounded-2xl bg-white"
                           placeholder="Ex: casal sem filhos"
                           {...register("householdSummary", {
@@ -899,7 +872,9 @@ export function PropertyApplicationShell({
                           })}
                         />
                         <span id="householdSummary-error">
-                          <FieldError message={errors.householdSummary?.message} />
+                          <FieldError
+                            message={errors.householdSummary?.message}
+                          />
                         </span>
                       </label>
 
@@ -910,11 +885,17 @@ export function PropertyApplicationShell({
                           className="space-y-3 overflow-hidden"
                         >
                           <label className="block">
-                            <FieldLabel required>Rendimento mensal líquido</FieldLabel>
+                            <FieldLabel required>
+                              Rendimento mensal líquido
+                            </FieldLabel>
                             <Input
                               id="monthlyIncome"
                               aria-invalid={Boolean(errors.monthlyIncome)}
-                              aria-describedby={errors.monthlyIncome ? "monthlyIncome-error" : undefined}
+                              aria-describedby={
+                                errors.monthlyIncome
+                                  ? "monthlyIncome-error"
+                                  : undefined
+                              }
                               className="h-11 rounded-2xl bg-white"
                               inputMode="numeric"
                               placeholder="Ex: 2650"
@@ -922,24 +903,38 @@ export function PropertyApplicationShell({
                               {...register("monthlyIncome", {
                                 valueAsNumber: true,
                                 validate: (value) => {
-                                  if (submissionType !== "full_application") return true;
-                                  if (typeof value !== "number" || !Number.isFinite(value)) return "Indique o rendimento mensal líquido.";
-                                  if (value < 0) return "O rendimento não pode ser negativo.";
+                                  if (submissionType !== "full_application")
+                                    return true;
+                                  if (
+                                    typeof value !== "number" ||
+                                    !Number.isFinite(value)
+                                  )
+                                    return "Indique o rendimento mensal líquido.";
+                                  if (value < 0)
+                                    return "O rendimento não pode ser negativo.";
                                   return true;
                                 }
                               })}
                             />
                             <span id="monthlyIncome-error">
-                              <FieldError message={errors.monthlyIncome?.message} />
+                              <FieldError
+                                message={errors.monthlyIncome?.message}
+                              />
                             </span>
                           </label>
 
                           <label className="block">
-                            <FieldLabel required>Situação profissional</FieldLabel>
+                            <FieldLabel required>
+                              Situação profissional
+                            </FieldLabel>
                             <Input
                               id="employmentStatus"
                               aria-invalid={Boolean(errors.employmentStatus)}
-                              aria-describedby={errors.employmentStatus ? "employmentStatus-error" : undefined}
+                              aria-describedby={
+                                errors.employmentStatus
+                                  ? "employmentStatus-error"
+                                  : undefined
+                              }
                               className="h-11 rounded-2xl bg-white"
                               placeholder="Ex: contrato sem termo"
                               {...register("employmentStatus", {
@@ -950,7 +945,9 @@ export function PropertyApplicationShell({
                               })}
                             />
                             <span id="employmentStatus-error">
-                              <FieldError message={errors.employmentStatus?.message} />
+                              <FieldError
+                                message={errors.employmentStatus?.message}
+                              />
                             </span>
                           </label>
 
@@ -965,72 +962,101 @@ export function PropertyApplicationShell({
                             </select>
                           </label>
 
-                          <div className="rounded-3xl border border-slate-200 bg-white p-4">
-                            <div className="flex items-start gap-3">
-                              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-primary">
-                                <FileText className="size-4" />
-                              </span>
-                              <div>
-                                <h3 className="font-semibold text-foreground">
-                                  Documentos da candidatura
-                                </h3>
-                                <p className="mt-1 text-xs leading-5 text-slate-500">
-                                  Opcional nesta fase. Pode anexar PDF, JPG ou PNG até 5 MB.
-                                </p>
+                          {requestedDocumentFields.length ? (
+                            <div className="rounded-3xl border border-slate-200 bg-white p-4">
+                              <div className="flex items-start gap-3">
+                                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-primary">
+                                  <FileText className="size-4" />
+                                </span>
+                                <div>
+                                  <h3 className="font-semibold text-foreground">
+                                    Documentos da candidatura
+                                  </h3>
+                                  <p className="mt-1 text-xs leading-5 text-slate-500">
+                                    O proprietário pediu estes documentos. Pode
+                                    anexar PDF, JPG ou PNG até 5 MB por
+                                    documento.
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="mt-4 space-y-3">
+                                {requestedDocumentFields.map(
+                                  (documentField) => (
+                                    <label
+                                      key={documentField.kind}
+                                      className={cn(
+                                        "block cursor-pointer rounded-2xl border border-dashed bg-slate-50/70 p-3 transition-colors hover:border-primary/60 hover:bg-accent/40",
+                                        documentErrors[documentField.kind]
+                                          ? "border-red-300 bg-red-50"
+                                          : "border-slate-300"
+                                      )}
+                                    >
+                                      <span className="flex items-start justify-between gap-3">
+                                        <span>
+                                          <span className="block text-sm font-medium text-foreground">
+                                            {documentField.label}
+                                          </span>
+                                          <span className="mt-0.5 block text-xs leading-5 text-slate-500">
+                                            {documentField.description}
+                                          </span>
+                                        </span>
+                                        <span className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-primary shadow-sm">
+                                          {documentFiles[documentField.kind]
+                                            ?.name
+                                            ? "Alterar"
+                                            : "Anexar"}
+                                        </span>
+                                      </span>
+                                      <Input
+                                        type="file"
+                                        accept="application/pdf,image/jpeg,image/png"
+                                        className="sr-only"
+                                        onChange={(event) =>
+                                          updateDocumentFile(
+                                            documentField.kind,
+                                            event.target.files
+                                          )
+                                        }
+                                      />
+                                      {documentFiles[documentField.kind]
+                                        ?.name && (
+                                        <span className="mt-2 block truncate text-xs font-medium text-slate-600">
+                                          {
+                                            documentFiles[documentField.kind]
+                                              ?.name
+                                          }
+                                        </span>
+                                      )}
+                                      <FieldError
+                                        message={
+                                          documentErrors[documentField.kind] ??
+                                          undefined
+                                        }
+                                      />
+                                    </label>
+                                  )
+                                )}
                               </div>
                             </div>
-
-                            <div className="mt-4 space-y-3">
-                              {applicationDocumentFields.map((documentField) => (
-                                <label
-                                  key={documentField.kind}
-                                  className={cn(
-                                    "block cursor-pointer rounded-2xl border border-dashed bg-slate-50/70 p-3 transition-colors hover:border-primary/60 hover:bg-accent/40",
-                                    documentErrors[documentField.kind]
-                                      ? "border-red-300 bg-red-50"
-                                      : "border-slate-300"
-                                  )}
-                                >
-                                  <span className="flex items-start justify-between gap-3">
-                                    <span>
-                                      <span className="block text-sm font-medium text-foreground">
-                                        {documentField.label}
-                                      </span>
-                                      <span className="mt-0.5 block text-xs leading-5 text-slate-500">
-                                        {documentField.description}
-                                      </span>
-                                    </span>
-                                    <span className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-primary shadow-sm">
-                                      {documentFiles[documentField.kind]?.name ? "Alterar" : "Anexar"}
-                                    </span>
-                                  </span>
-                                  <Input
-                                    type="file"
-                                    accept="application/pdf,image/jpeg,image/png"
-                                    className="sr-only"
-                                    onChange={(event) => updateDocumentFile(documentField.kind, event.target.files)}
-                                  />
-                                  {documentFiles[documentField.kind]?.name && (
-                                    <span className="mt-2 block truncate text-xs font-medium text-slate-600">
-                                      {documentFiles[documentField.kind]?.name}
-                                    </span>
-                                  )}
-                                  <FieldError message={documentErrors[documentField.kind] ?? undefined} />
-                                </label>
-                              ))}
-                            </div>
-                          </div>
+                          ) : null}
                         </motion.div>
                       )}
 
                       <label className="block">
-                        <FieldLabel required={submissionType === "full_application"}>
+                        <FieldLabel
+                          required={submissionType === "full_application"}
+                        >
                           Data pretendida de entrada
                         </FieldLabel>
                         <Input
                           id="desiredMoveInDate"
                           aria-invalid={Boolean(errors.desiredMoveInDate)}
-                          aria-describedby={errors.desiredMoveInDate ? "desiredMoveInDate-error" : undefined}
+                          aria-describedby={
+                            errors.desiredMoveInDate
+                              ? "desiredMoveInDate-error"
+                              : undefined
+                          }
                           className="h-11 rounded-2xl bg-white"
                           type="date"
                           {...register("desiredMoveInDate", {
@@ -1041,7 +1067,9 @@ export function PropertyApplicationShell({
                           })}
                         />
                         <span id="desiredMoveInDate-error">
-                          <FieldError message={errors.desiredMoveInDate?.message} />
+                          <FieldError
+                            message={errors.desiredMoveInDate?.message}
+                          />
                         </span>
                       </label>
 

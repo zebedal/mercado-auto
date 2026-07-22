@@ -1,3 +1,5 @@
+import type { ApplicationDocumentKind } from "@/lib/application-documents"
+
 export type ApplicationStatus =
   | "new"
   | "reviewing"
@@ -16,6 +18,14 @@ export type PropertyStatus = "draft" | "published" | "paused" | "archived"
 export type PropertyKind = "apartment" | "house" | "room" | "studio"
 
 export type ApplicationMode = "interest_first" | "full_application" | "both"
+
+export type BillingSummary = {
+  currentPeriodEnd: string | null
+  hasStripeCustomer: boolean
+  planId: string
+  planName: string
+  status: string
+}
 
 export type SubmissionType = "interest" | "full_application"
 
@@ -48,9 +58,18 @@ export type RentalApplication = {
   hasGuarantor: boolean
   status: ApplicationStatus
   submissionType: SubmissionType
-  documentsStatus: "Completo" | "Falta IRS" | "Falta comprovativo"
+  documentsStatus: "Completo" | "Falta IRS" | "Falta comprovativo" | "Sem documentos"
   message: string
   submittedAt: string
+}
+
+export type PropertyImage = {
+  id: string
+  propertyId?: string
+  storagePath: string
+  url: string
+  altText?: string | null
+  position: number
 }
 
 export type RentalProperty = {
@@ -74,8 +93,14 @@ export type RentalProperty = {
   areaSqm: number
   description?: string | null
   publicNotes?: string | null
+  requiredDocumentKinds: ApplicationDocumentKind[]
   imageUrls: string[]
   applicationCount: number
   formFields: PropertyFormField[]
   onboardingChecklist: string[]
+}
+
+export type OwnerDashboardProperty = RentalProperty & {
+  createdAt?: string | null
+  publishedAt?: string | null
 }

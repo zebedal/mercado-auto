@@ -4,6 +4,7 @@ import { ProcessSection } from "@/components/home/process-section"
 import { ProductSection } from "@/components/home/product-section"
 import { ScrollProgress } from "@/components/home/scroll-progress"
 import { SecuritySection } from "@/components/home/security-section"
+import { SiteFooter } from "@/components/site-footer"
 
 export default function HomePage() {
   return (
@@ -14,6 +15,7 @@ export default function HomePage() {
       <ProductSection />
       <SecuritySection />
       <FinalCtaSection />
+      <SiteFooter />
     </main>
   )
 }

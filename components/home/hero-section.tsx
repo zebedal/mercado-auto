@@ -12,7 +12,7 @@ import { APP_ROUTES } from "@/lib/routes"
 export function HeroSection() {
   return (
     <section className="relative px-4 pb-8 pt-4 sm:px-6 lg:px-8">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_8%,rgba(242,117,96,0.16),transparent_32%),radial-gradient(circle_at_84%_18%,rgba(15,23,42,0.08),transparent_28%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_8%,rgba(242,117,96,0.09),transparent_32%),radial-gradient(circle_at_84%_18%,rgba(15,23,42,0.055),transparent_28%)]" />
       <SiteHeader />
 
       <div className="relative z-10 mx-auto grid max-w-[1280px] gap-12 pb-10 pt-16 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:pb-12 lg:pt-22">
@@ -44,7 +44,7 @@ export function HeroSection() {
                 href={APP_ROUTES.register}
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground shadow-lg shadow-primary/20 transition-colors hover:bg-primary/90"
               >
-                Começar agora <ArrowRight className="size-4" />
+                Começar grátis <ArrowRight className="size-4" />
               </Link>
             </HoverLift>
             <HoverLift>
@@ -55,6 +55,11 @@ export function HeroSection() {
                 Ver página de exemplo
               </Link>
             </HoverLift>
+          </FadeUpBox>
+          <FadeUpBox>
+            <p className="mt-4 text-sm text-slate-500">
+              Registo gratuito, com 1 imóvel publicado incluído. <Link href={APP_ROUTES.plans} className="font-medium text-primary hover:underline">Ver planos</Link>
+            </p>
           </FadeUpBox>
 
           <FadeUpBox className="mt-9 grid max-w-xl grid-cols-3 gap-3">

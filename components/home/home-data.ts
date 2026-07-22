@@ -1,11 +1,10 @@
 import {
   Building2,
-  CalendarCheck2,
   ClipboardList,
   FileText,
-  Heart,
-  LockKeyhole,
+  FolderCheck,
   Share2,
+  ShieldCheck,
   UserRoundCheck,
 } from "lucide-react"
 
@@ -96,7 +95,19 @@ export const candidateRows = [
 ]
 
 export const trustItems = [
-  [LockKeyhole, "Uploads privados"],
-  [Heart, "Favoritos persistidos"],
-  [CalendarCheck2, "Visitas acompanhadas"],
-] as const
+  {
+    icon: FileText,
+    title: "Para quem se candidata",
+    text: "Sabe exatamente para que está a enviar documentos e evita partilhar ficheiros soltos em várias conversas.",
+  },
+  {
+    icon: FolderCheck,
+    title: "Para o proprietário",
+    text: "Recebe recibos, contratos e comprovativos no mesmo lugar, organizados por imóvel e por candidato.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Para o processo",
+    text: "Menos PDFs espalhados por WhatsApp, email e mensagens antigas. Mais contexto para decidir com cuidado.",
+  },
+]

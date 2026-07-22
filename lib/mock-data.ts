@@ -1,24 +1,25 @@
+import { DEFAULT_REQUIRED_DOCUMENT_KINDS } from "@/lib/application-documents"
 import type { ApplicationStatus, RentalApplication, RentalProperty } from "@/lib/types"
 
 export const statusLabels: Record<ApplicationStatus, string> = {
   new: "Novo",
-  reviewing: "Em análise",
-  visit_requested: "Visita pedida",
-  visit_scheduled: "Visita marcada",
-  visited: "Visitou",
-  invited_to_apply: "Convite enviado",
-  application_submitted: "Candidatura completa",
-  shortlisted: "Favorito",
+  reviewing: "Contactado",
+  visit_requested: "Pedido de visita",
+  visit_scheduled: "Pedido de visita",
+  visited: "Pedido de visita",
+  invited_to_apply: "Informação pedida",
+  application_submitted: "Candidatura recebida",
+  shortlisted: "Selecionado",
   rejected: "Recusado",
   accepted: "Escolhido",
-  withdrawn: "Desistiu",
+  withdrawn: "Retirado",
 }
 
 
 export const applicationModeLabels = {
   interest_first: "Pedidos de visita primeiro",
   full_application: "Candidaturas completas desde o início",
-  both: "Pedidos de visita e candidaturas completas",
+  both: "Interessado escolhe o próximo passo",
 } as const
 
 export const submissionTypeLabels = {
@@ -47,6 +48,7 @@ export const casaProntaMock = {
       depositMonths: 2,
       availableFrom: "2026-08-01",
       areaSqm: 78,
+      requiredDocumentKinds: DEFAULT_REQUIRED_DOCUMENT_KINDS,
       imageUrls: [
         "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=2200&q=88",
         "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=86",

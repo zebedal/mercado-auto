@@ -4,8 +4,9 @@ import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import type { User } from "@supabase/supabase-js"
 import { motion } from "framer-motion"
-import { ChevronDown, Gauge, KeyRound, LogOut, UserRound } from "lucide-react"
+import { ChevronDown, CreditCard, Gauge, KeyRound, LogOut, UserRound } from "lucide-react"
 
+import { PlanBillingDialog } from "@/components/plan-billing-dialog"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { createBrowserSupabaseClient } from "@/lib/supabase/browser"
@@ -44,6 +45,7 @@ export function AccountActions({ showDashboardLink = true }: { showDashboardLink
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isOpen, setIsOpen] = useState(false)
+  const [isBillingDialogOpen, setIsBillingDialogOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -148,6 +150,8 @@ export function AccountActions({ showDashboardLink = true }: { showDashboardLink
         <ChevronDown className={cn("size-4 text-slate-500 transition-transform", isOpen && "rotate-180")} />
       </Button>
 
+      <PlanBillingDialog open={isBillingDialogOpen} onOpenChange={setIsBillingDialogOpen} />
+
       {isOpen ? (
         <motion.div
           role="menu"
@@ -181,6 +185,19 @@ export function AccountActions({ showDashboardLink = true }: { showDashboardLink
               <UserRound className="size-4 text-primary" />
               Dashboard
             </Link>
+
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setIsOpen(false)
+                setIsBillingDialogOpen(true)
+              }}
+              className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-2xl px-3 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-foreground"
+            >
+              <CreditCard className="size-4 text-primary" />
+              Plano e faturação
+            </button>
 
             <form action="/auth/logout" method="post">
               <button
@@ -218,9 +235,10 @@ export function SiteHeader({ className }: SiteHeaderProps) {
       </Link>
 
       <nav className="hidden items-center gap-7 text-sm text-slate-600 md:flex">
-        <a href="#como-funciona" className="cursor-pointer transition-colors hover:text-foreground">Como funciona</a>
-        <a href="#produto" className="cursor-pointer transition-colors hover:text-foreground">Produto</a>
-        <a href="#seguranca" className="cursor-pointer transition-colors hover:text-foreground">Segurança</a>
+        <Link href={`${APP_ROUTES.home}#como-funciona`} className="cursor-pointer transition-colors hover:text-foreground">Como funciona</Link>
+        <Link href={`${APP_ROUTES.home}#produto`} className="cursor-pointer transition-colors hover:text-foreground">Produto</Link>
+        <Link href={`${APP_ROUTES.home}#seguranca`} className="cursor-pointer transition-colors hover:text-foreground">Segurança</Link>
+        <Link href={APP_ROUTES.plans} className="cursor-pointer transition-colors hover:text-foreground">Planos</Link>
       </nav>
 
       <AccountActions />

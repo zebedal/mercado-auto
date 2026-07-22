@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { KeyRound, LockKeyhole, ShieldCheck } from "lucide-react"
+import { ArrowLeft, Building2, KeyRound, LockKeyhole, ShieldCheck } from "lucide-react"
 
 import { Skeleton } from "@/components/ui/skeleton"
 import { APP_ROUTES } from "@/lib/routes"
@@ -155,6 +155,56 @@ export function DashboardSkeleton() {
           </section>
         </div>
       </div>
+    </main>
+  )
+}
+
+
+export function NewPropertySkeleton() {
+  return (
+    <main className="min-h-screen bg-[#fffdfa] text-foreground">
+      <section className="border-b border-slate-200 bg-white/80 backdrop-blur-xl">
+        <div className="mx-auto flex min-h-16 max-w-[1280px] items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+          <Link href={APP_ROUTES.dashboard} className="inline-flex items-center gap-2 text-sm font-medium text-slate-600">
+            <ArrowLeft className="size-4" />
+            Voltar ao dashboard
+          </Link>
+          <Skeleton className="h-7 w-36 rounded-full" />
+        </div>
+      </section>
+
+      <section className="mx-auto grid max-w-[1280px] gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_430px] lg:px-8 lg:py-10">
+        <div className="rounded-[2.25rem] border border-slate-200 bg-white p-5 shadow-xl shadow-slate-900/6 sm:p-7">
+          <Skeleton className="h-7 w-32 rounded-full bg-primary/15" />
+          <Skeleton className="mt-4 h-11 w-60 rounded-2xl" />
+          <Skeleton className="mt-3 h-12 max-w-xl rounded-2xl" />
+          <div className="mt-8 grid gap-6">
+            {[0, 1, 2].map((section) => (
+              <section key={section}>
+                <Skeleton className="h-7 w-48 rounded-xl" />
+                <div className="mt-4 grid gap-4 md:grid-cols-2">
+                  {[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-16 rounded-2xl" />)}
+                </div>
+              </section>
+            ))}
+          </div>
+        </div>
+
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <div className="overflow-hidden rounded-[2.25rem] border border-white/80 bg-white p-3 shadow-2xl shadow-slate-900/8">
+            <div className="rounded-[1.8rem] bg-foreground p-5 text-white">
+              <span className="grid size-12 place-items-center rounded-2xl bg-primary text-primary-foreground">
+                <Building2 className="size-5" />
+              </span>
+              <Skeleton className="mt-6 h-9 w-56 rounded-2xl bg-white/16" />
+              <Skeleton className="mt-4 h-48 rounded-3xl bg-white/10" />
+            </div>
+            <div className="grid gap-3 p-3">
+              {[0, 1, 2].map((item) => <Skeleton key={item} className="h-24 rounded-2xl" />)}
+            </div>
+          </div>
+        </aside>
+      </section>
     </main>
   )
 }

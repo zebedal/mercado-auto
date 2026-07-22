@@ -1,8 +1,8 @@
 insert into public.subscription_plans (id, name, price_monthly, active_property_limit, application_limit)
 values
-  ('free', 'Free', 0, 1, 20),
-  ('starter', 'Starter', 900, 3, 120),
-  ('pro', 'Pro', 1900, null, null)
+  ('free', 'Gratuito', 0, 1, null),
+  ('essential', 'Essencial', 900, 3, null),
+  ('professional', 'Profissional', 2900, 15, null)
 on conflict (id) do update set
   name = excluded.name,
   price_monthly = excluded.price_monthly,

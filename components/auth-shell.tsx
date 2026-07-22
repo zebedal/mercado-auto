@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { useForm } from "react-hook-form"
 import { AlertCircle, ArrowRight, Eye, EyeOff, KeyRound, Loader2 } from "lucide-react"
 import type { Provider } from "@supabase/supabase-js"
@@ -52,6 +52,20 @@ function getRedirectTo(next: string) {
   return `${origin}${APP_ROUTES.authCallback}?next=${encodeURIComponent(next)}`
 }
 
+function getFriendlyAuthError(message: string) {
+  const normalized = message.toLowerCase()
+
+  if (normalized.includes("email rate limit") || normalized.includes("rate limit")) {
+    return "Foram pedidos demasiados emails de confirmação em pouco tempo. Aguarde alguns minutos antes de tentar novamente."
+  }
+
+  if (normalized.includes("already registered") || normalized.includes("already exists")) {
+    return "Este email já tem conta. Experimente entrar ou recuperar o acesso."
+  }
+
+  return message
+}
+
 function GoogleLogo() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4">
@@ -81,6 +95,7 @@ export function AuthShell({ mode }: AuthShellProps) {
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
   const [socialProvider, setSocialProvider] = useState<Provider | null>(null)
+  const isAuthRequestPendingRef = useRef(false)
   const supabase = createBrowserSupabaseClient()
 
   const {
@@ -90,6 +105,9 @@ export function AuthShell({ mode }: AuthShellProps) {
   } = useForm<AuthFormValues>({ mode: "onBlur" })
 
   async function onSubmit(values: AuthFormValues) {
+    if (isAuthRequestPendingRef.current) return
+
+    isAuthRequestPendingRef.current = true
     setAuthError(null)
     setSuccessMessage(null)
 
@@ -100,7 +118,8 @@ export function AuthShell({ mode }: AuthShellProps) {
       })
 
       if (error) {
-        setAuthError(error.message)
+        isAuthRequestPendingRef.current = false
+        setAuthError(getFriendlyAuthError(error.message))
         return
       }
 
@@ -108,7 +127,7 @@ export function AuthShell({ mode }: AuthShellProps) {
       return
     }
 
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email: values.email,
       password: values.password,
       options: {
@@ -118,11 +137,23 @@ export function AuthShell({ mode }: AuthShellProps) {
     })
 
     if (error) {
-      setAuthError(error.message)
+      isAuthRequestPendingRef.current = false
+      setAuthError(getFriendlyAuthError(error.message))
       return
     }
 
-    setSuccessMessage("Conta criada. Se a confirmação por email estiver ativa no Supabase, confirme o email antes de entrar.")
+    if (data.session) {
+      window.location.href = next
+      return
+    }
+
+    const params = new URLSearchParams({
+      email: values.email,
+      next,
+      sentAt: String(Date.now()),
+    })
+
+    window.location.href = `${APP_ROUTES.checkEmail}?${params.toString()}`
   }
 
   async function signInWithProvider(provider: Provider) {
@@ -167,7 +198,7 @@ export function AuthShell({ mode }: AuthShellProps) {
         <div className="grid gap-3 text-sm text-white/62 sm:grid-cols-3">
           <span className="rounded-2xl bg-white/8 p-3">Imóveis</span>
           <span className="rounded-2xl bg-white/8 p-3">Candidaturas</span>
-          <span className="rounded-2xl bg-white/8 p-3">Favoritos</span>
+          <span className="rounded-2xl bg-white/8 p-3">Documentos</span>
         </div>
       </section>
 

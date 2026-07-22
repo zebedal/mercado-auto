@@ -1,7 +1,8 @@
 import Link from "next/link"
-import { ArrowRight, Check, ClipboardCheck, ClipboardList, FileText, MessageSquareText, UsersRound } from "lucide-react"
+import { Check, ClipboardCheck, ClipboardList, FileText, MessageSquareText, UsersRound } from "lucide-react"
 
 import { candidateRows, productHighlights } from "@/components/home/home-data"
+import { RentPropertyCta } from "@/components/home/rent-property-cta"
 import { FadeScaleBox, FadeUpBox, InViewBox, StaggerBox } from "@/components/home/motion-primitives"
 import { Badge } from "@/components/ui/badge"
 import { APP_ROUTES } from "@/lib/routes"
@@ -36,12 +37,7 @@ export function ProductSection() {
           </StaggerBox>
 
           <FadeUpBox className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href={APP_ROUTES.register}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-white transition-colors hover:bg-foreground/90"
-            >
-              Criar primeira página <ArrowRight className="size-4" />
-            </Link>
+            <RentPropertyCta className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-white transition-colors hover:bg-foreground/90 aria-disabled:pointer-events-none aria-disabled:opacity-70" />
             <Link
               href={APP_ROUTES.propertyApplication("t2-almada-cova-da-piedade")}
               className="inline-flex h-11 items-center justify-center rounded-full border border-slate-200 bg-white px-5 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-slate-50"
