@@ -128,18 +128,18 @@ export function PlanBillingDialog({
           </DialogHeader>
 
           {isLoading ? (
-            <div className="mt-6 flex items-center gap-3 rounded-3xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+            <div className="mt-6 flex items-center gap-3 rounded-3xl border border-app-border bg-app-surface-muted p-4 text-sm text-app-text-muted">
               <Loader2 className="size-4 animate-spin text-primary" />A carregar
               informação do plano…
             </div>
           ) : error ? (
-            <div className="mt-6 rounded-3xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-700">
+            <div className="mt-6 rounded-3xl border border-state-danger-border bg-state-danger-bg p-4 text-sm leading-6 text-state-danger-fg">
               {error}
             </div>
           ) : billing ? (
-            <div className="mt-6 grid gap-3 rounded-3xl border border-slate-200 bg-slate-50 p-3">
-              <div className="rounded-2xl bg-white p-4">
-                <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+            <div className="mt-6 grid gap-3 rounded-3xl border border-app-border bg-app-surface-muted p-3">
+              <div className="rounded-2xl bg-app-surface p-4">
+                <p className="text-xs font-medium uppercase tracking-wide text-app-text-faint">
                   Plano atual
                 </p>
                 <p className="mt-1 text-lg font-semibold tracking-tight text-foreground">
@@ -147,16 +147,16 @@ export function PlanBillingDialog({
                 </p>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl bg-white p-4">
-                  <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                <div className="rounded-2xl bg-app-surface p-4">
+                  <p className="text-xs font-medium uppercase tracking-wide text-app-text-faint">
                     Estado
                   </p>
                   <p className="mt-1 font-semibold text-foreground">
                     {statusLabel}
                   </p>
                 </div>
-                <div className="rounded-2xl bg-white p-4">
-                  <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                <div className="rounded-2xl bg-app-surface p-4">
+                  <p className="text-xs font-medium uppercase tracking-wide text-app-text-faint">
                     Renovação
                   </p>
                   <p className="mt-1 font-semibold text-foreground">
@@ -168,13 +168,13 @@ export function PlanBillingDialog({
           ) : null}
         </div>
 
-        <DialogFooter className="mx-0 mb-0 gap-2 rounded-b-[2rem] border-slate-200 bg-slate-50/80 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <DialogFooter className="mx-0 mb-0 gap-2 rounded-b-[2rem] border-app-border bg-app-surface-muted/80 p-4 sm:flex-row sm:items-center sm:justify-between">
           <DialogClose
             render={
               <Button
                 type="button"
                 variant="outline"
-                className="h-11 w-full cursor-pointer rounded-full bg-white px-5 sm:w-auto"
+                className="h-11 w-full cursor-pointer rounded-full bg-app-surface px-5 sm:w-auto"
               />
             }
           >
@@ -183,7 +183,7 @@ export function PlanBillingDialog({
 
           {canManagePlan ? (
             <BillingPortalButton
-              className="h-11 w-full cursor-pointer rounded-full bg-foreground px-5 text-white hover:bg-foreground/90 sm:w-auto"
+              className="h-11 w-full cursor-pointer rounded-full bg-foreground px-5 text-app-inverse hover:bg-foreground/90 sm:w-auto"
               variant="default"
             >
               Gerir ou cancelar plano
@@ -193,7 +193,7 @@ export function PlanBillingDialog({
               href={APP_ROUTES.plans}
               className={buttonVariants({
                 className:
-                  "h-11 w-full cursor-pointer rounded-full bg-foreground px-5 text-white hover:bg-foreground/90 sm:w-auto"
+                  "h-11 w-full cursor-pointer rounded-full bg-foreground px-5 text-app-inverse hover:bg-foreground/90 sm:w-auto"
               })}
             >
               Ver planos

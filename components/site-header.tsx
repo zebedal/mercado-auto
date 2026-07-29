@@ -14,6 +14,7 @@ import { APP_ROUTES } from "@/lib/routes"
 import { cn } from "@/lib/utils"
 
 const smoothEase = [0.22, 1, 0.36, 1] as const
+const authLoadingFallbackMs = 1200
 
 type SiteHeaderProps = {
   className?: string
@@ -49,20 +50,53 @@ export function AccountActions({ showDashboardLink = true }: { showDashboardLink
   const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const supabase = createBrowserSupabaseClient()
+    let isMounted = true
+    let unsubscribe: (() => void) | undefined
 
-    supabase.auth.getUser().then(({ data }) => {
-      setUser(data.user)
+    const fallbackTimer = window.setTimeout(() => {
+      if (!isMounted) return
       setIsLoading(false)
-    })
+    }, authLoadingFallbackMs)
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null)
+    try {
+      const supabase = createBrowserSupabaseClient()
+
+      supabase.auth
+        .getUser()
+        .then(({ data }) => {
+          if (!isMounted) return
+          setUser(data.user)
+        })
+        .catch(() => {
+          if (!isMounted) return
+          setUser(null)
+        })
+        .finally(() => {
+          if (!isMounted) return
+          window.clearTimeout(fallbackTimer)
+          setIsLoading(false)
+        })
+
+      const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (!isMounted) return
+        window.clearTimeout(fallbackTimer)
+        setUser(session?.user ?? null)
+        setIsLoading(false)
+        setIsOpen(false)
+      })
+
+      unsubscribe = () => listener.subscription.unsubscribe()
+    } catch {
+      window.clearTimeout(fallbackTimer)
+      setUser(null)
       setIsLoading(false)
-      setIsOpen(false)
-    })
+    }
 
-    return () => listener.subscription.unsubscribe()
+    return () => {
+      isMounted = false
+      window.clearTimeout(fallbackTimer)
+      unsubscribe?.()
+    }
   }, [])
 
   useEffect(() => {
@@ -90,8 +124,8 @@ export function AccountActions({ showDashboardLink = true }: { showDashboardLink
   if (isLoading) {
     return (
       <div className="flex items-center gap-2" aria-label="A carregar conta">
-        <div className="hidden h-9 w-24 animate-pulse rounded-full bg-slate-200/70 sm:block" />
-        <div className="h-9 w-28 animate-pulse rounded-full bg-slate-200/80" />
+        <div className="hidden h-9 w-24 animate-pulse rounded-full bg-app-border/70 sm:block" />
+        <div className="h-9 w-28 animate-pulse rounded-full bg-app-border/80" />
       </div>
     )
   }
@@ -101,13 +135,13 @@ export function AccountActions({ showDashboardLink = true }: { showDashboardLink
       <div className="flex items-center gap-2">
         <Link
           href={APP_ROUTES.login}
-          className="hidden h-9 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-medium text-slate-600 transition-colors hover:text-foreground sm:inline-flex"
+          className="hidden h-9 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-medium text-app-text-muted transition-colors hover:text-app-ink sm:inline-flex"
         >
           Entrar
         </Link>
         <Link
           href={APP_ROUTES.register}
-          className="inline-flex h-9 cursor-pointer items-center justify-center rounded-full bg-foreground px-4 text-sm font-medium text-white transition-colors hover:bg-foreground/90"
+          className="inline-flex h-9 cursor-pointer items-center justify-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
         >
           Criar conta
         </Link>
@@ -123,7 +157,7 @@ export function AccountActions({ showDashboardLink = true }: { showDashboardLink
       {showDashboardLink ? (
         <Link
           href={APP_ROUTES.dashboard}
-          className="hidden h-9 cursor-pointer items-center justify-center gap-2 rounded-full bg-foreground px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-foreground/90 sm:inline-flex"
+          className="hidden h-9 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 sm:inline-flex"
         >
           <Gauge className="size-4" />
           Área de cliente
@@ -136,18 +170,18 @@ export function AccountActions({ showDashboardLink = true }: { showDashboardLink
         aria-haspopup="menu"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((current) => !current)}
-        className="h-10 rounded-full border-slate-200 bg-white/80 py-1 pl-1 pr-2 shadow-sm hover:bg-white"
+        className="h-10 rounded-full border-app-border bg-app-surface py-1 pl-1 pr-2 text-app-ink shadow-sm hover:bg-app-surface-muted"
       >
-        <Avatar className="size-8 border border-white shadow-sm">
+        <Avatar className="size-8 border border-app-surface shadow-sm">
           {avatarUrl ? <AvatarImage src={avatarUrl} alt={displayName} /> : null}
-          <AvatarFallback className="bg-accent text-xs font-semibold text-primary">
+          <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
             {getInitials(displayName)}
           </AvatarFallback>
         </Avatar>
-        <span className="hidden max-w-28 truncate text-sm font-medium text-slate-700 md:inline">
+        <span className="hidden max-w-28 truncate text-sm font-medium text-app-text-strong md:inline">
           {displayName}
         </span>
-        <ChevronDown className={cn("size-4 text-slate-500 transition-transform", isOpen && "rotate-180")} />
+        <ChevronDown className={cn("size-4 text-app-text-subtle transition-transform", isOpen && "rotate-180")} />
       </Button>
 
       <PlanBillingDialog open={isBillingDialogOpen} onOpenChange={setIsBillingDialogOpen} />
@@ -158,11 +192,11 @@ export function AccountActions({ showDashboardLink = true }: { showDashboardLink
           initial={{ opacity: 0, y: 8, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.18, ease: smoothEase }}
-          className="absolute right-0 top-12 z-[120] w-72 overflow-hidden rounded-3xl border border-slate-200 bg-white p-2 shadow-2xl shadow-slate-900/12"
+          className="absolute right-0 top-12 z-[120] w-72 overflow-hidden rounded-3xl border border-app-border bg-app-surface p-2 shadow-2xl shadow-app-shadow/12"
         >
-          <div className="rounded-2xl bg-slate-50 p-3">
+          <div className="rounded-2xl bg-app-surface-muted p-3">
             <p className="text-sm font-semibold text-foreground">{displayName}</p>
-            {user.email ? <p className="mt-1 truncate text-xs text-slate-500">{user.email}</p> : null}
+            {user.email ? <p className="mt-1 truncate text-xs text-app-text-subtle">{user.email}</p> : null}
           </div>
 
           <div className="mt-2 grid gap-1">
@@ -170,7 +204,7 @@ export function AccountActions({ showDashboardLink = true }: { showDashboardLink
               role="menuitem"
               href={APP_ROUTES.dashboard}
               onClick={() => setIsOpen(false)}
-              className="flex h-11 cursor-pointer items-center gap-3 rounded-2xl px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-foreground sm:hidden"
+              className="flex h-11 cursor-pointer items-center gap-3 rounded-2xl px-3 text-sm font-medium text-app-text-strong transition-colors hover:bg-app-surface-muted hover:text-app-ink sm:hidden"
             >
               <Gauge className="size-4 text-primary" />
               Área de cliente
@@ -180,7 +214,7 @@ export function AccountActions({ showDashboardLink = true }: { showDashboardLink
               role="menuitem"
               href={APP_ROUTES.dashboard}
               onClick={() => setIsOpen(false)}
-              className="flex h-11 cursor-pointer items-center gap-3 rounded-2xl px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-foreground"
+              className="flex h-11 cursor-pointer items-center gap-3 rounded-2xl px-3 text-sm font-medium text-app-text-strong transition-colors hover:bg-app-surface-muted hover:text-app-ink"
             >
               <UserRound className="size-4 text-primary" />
               Dashboard
@@ -193,7 +227,7 @@ export function AccountActions({ showDashboardLink = true }: { showDashboardLink
                 setIsOpen(false)
                 setIsBillingDialogOpen(true)
               }}
-              className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-2xl px-3 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-foreground"
+              className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-2xl px-3 text-left text-sm font-medium text-app-text-strong transition-colors hover:bg-app-surface-muted hover:text-app-ink"
             >
               <CreditCard className="size-4 text-primary" />
               Plano e faturação
@@ -203,7 +237,7 @@ export function AccountActions({ showDashboardLink = true }: { showDashboardLink
               <button
                 type="submit"
                 role="menuitem"
-                className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-2xl px-3 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-red-50 hover:text-red-600"
+                className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-2xl px-3 text-left text-sm font-medium text-app-text-strong transition-colors hover:bg-state-danger-bg hover:text-state-danger-icon"
               >
                 <LogOut className="size-4" />
                 Terminar sessão
@@ -223,22 +257,22 @@ export function SiteHeader({ className }: SiteHeaderProps) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.55, ease: smoothEase }}
       className={cn(
-        "relative z-[100] mx-auto flex h-16 max-w-[1280px] items-center justify-between rounded-full border border-white/80 bg-white/82 px-3 shadow-sm shadow-slate-900/5 backdrop-blur-2xl sm:px-5",
+        "relative z-[100] mx-auto flex h-16 max-w-[1280px] items-center justify-between rounded-full border border-app-border/80 bg-app-surface/92 px-3 shadow-sm shadow-app-shadow/5 backdrop-blur-2xl sm:px-5",
         className
       )}
     >
       <Link href={APP_ROUTES.home} className="flex items-center gap-2.5" aria-label="CasaPronta, início">
-        <span className="grid size-9 place-items-center rounded-full bg-foreground text-white">
+        <span className="grid size-9 place-items-center rounded-full bg-primary text-primary-foreground">
           <KeyRound className="size-5" />
         </span>
         <span className="text-lg font-semibold tracking-tight">CasaPronta</span>
       </Link>
 
-      <nav className="hidden items-center gap-7 text-sm text-slate-600 md:flex">
-        <Link href={`${APP_ROUTES.home}#como-funciona`} className="cursor-pointer transition-colors hover:text-foreground">Como funciona</Link>
-        <Link href={`${APP_ROUTES.home}#produto`} className="cursor-pointer transition-colors hover:text-foreground">Produto</Link>
-        <Link href={`${APP_ROUTES.home}#seguranca`} className="cursor-pointer transition-colors hover:text-foreground">Segurança</Link>
-        <Link href={APP_ROUTES.plans} className="cursor-pointer transition-colors hover:text-foreground">Planos</Link>
+      <nav className="hidden items-center gap-7 text-sm text-app-text-muted md:flex">
+        <Link href={`${APP_ROUTES.home}#como-funciona`} className="cursor-pointer transition-colors hover:text-app-ink">Como funciona</Link>
+        <Link href={`${APP_ROUTES.home}#produto`} className="cursor-pointer transition-colors hover:text-app-ink">Produto</Link>
+        <Link href={`${APP_ROUTES.home}#seguranca`} className="cursor-pointer transition-colors hover:text-app-ink">Segurança</Link>
+        <Link href={APP_ROUTES.plans} className="cursor-pointer transition-colors hover:text-app-ink">Planos</Link>
       </nav>
 
       <AccountActions />

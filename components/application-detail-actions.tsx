@@ -14,8 +14,18 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import type { ApplicationStatus, SubmissionType } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 type ApplicationNote = {
   id: string;
@@ -52,6 +62,8 @@ type TargetStatus =
   | "application_submitted"
   | "accepted"
   | "rejected";
+
+type ConfirmableStatus = "accepted" | "rejected";
 
 function buildMissingInformationCopy(items: string[]) {
   if (!items.length) return "alguma informação adicional";
@@ -100,6 +112,9 @@ export function ApplicationDetailActions({
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [toast, setToast] = useState<ApplicationActionToast | null>(null);
   const [newNote, setNewNote] = useState("");
+  const [pendingStatus, setPendingStatus] = useState<ConfirmableStatus | null>(
+    null
+  );
   const [noteError, setNoteError] = useState<string | null>(null);
   const [deletingNoteId, setDeletingNoteId] = useState<string | null>(null);
 
@@ -187,15 +202,21 @@ export function ApplicationDetailActions({
   }
 
   async function updateStatus(nextStatus: TargetStatus) {
-    const confirmationCopy: Partial<Record<TargetStatus, string>> = {
-      accepted: `Quer marcar ${applicantName} como selecionado?`,
-      rejected: `Quer recusar a candidatura de ${applicantName}?`
-    };
-
-    const confirmation = confirmationCopy[nextStatus];
-    if (confirmation && !window.confirm(confirmation)) return;
-
     await patchApplication({ status: nextStatus }, nextStatus);
+  }
+
+  function requestStatusUpdate(nextStatus: ConfirmableStatus) {
+    setActionError(null);
+    setActionMessage(null);
+    setPendingStatus(nextStatus);
+  }
+
+  async function confirmStatusUpdate() {
+    if (!pendingStatus) return;
+
+    const nextStatus = pendingStatus;
+    setPendingStatus(null);
+    await updateStatus(nextStatus);
   }
 
   async function toggleContacted() {
@@ -324,38 +345,126 @@ export function ApplicationDetailActions({
     <div className="space-y-5">
       {toast ? (
         <div
-          className="fixed left-1/2 top-5 z-[70] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-3xl border border-emerald-100 bg-white/94 p-4 text-sm shadow-2xl shadow-slate-900/14 backdrop-blur-2xl"
+          className="fixed left-1/2 top-5 z-[70] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-3xl border border-state-success-border/70 bg-app-surface/94 p-4 text-sm shadow-2xl shadow-app-shadow/14 backdrop-blur-2xl"
           role="status"
           aria-live="polite"
         >
           <div className="flex items-start gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-state-success-bg text-state-success-icon">
               <CheckCircle2 className="size-4" />
             </span>
             <div>
               <p className="font-semibold text-foreground">{toast.title}</p>
-              <p className="mt-1 leading-5 text-slate-600">
+              <p className="mt-1 leading-5 text-app-text-muted">
                 {toast.description}
               </p>
             </div>
           </div>
         </div>
       ) : null}
+      <Dialog
+        open={Boolean(pendingStatus)}
+        onOpenChange={(open) => {
+          if (!open && busyAction !== pendingStatus) setPendingStatus(null);
+        }}
+      >
+        <DialogContent className="rounded-[2rem] border-app-border bg-app-surface p-5 shadow-2xl shadow-app-shadow/16 sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-xl tracking-tight text-app-ink">
+              {pendingStatus === "accepted"
+                ? "Selecionar interessado?"
+                : "Recusar interessado?"}
+            </DialogTitle>
+            <DialogDescription className="leading-6 text-app-text-muted">
+              {pendingStatus === "accepted" ? (
+                <>
+                  <strong className="font-semibold text-app-ink">
+                    {applicantName}
+                  </strong>{" "}
+                  será marcado como selecionado para{" "}
+                  <strong className="font-semibold text-app-ink">
+                    {propertyTitle}
+                  </strong>
+                  . Isto ainda não avisa automaticamente os restantes
+                  interessados.
+                </>
+              ) : (
+                <>
+                  <strong className="font-semibold text-app-ink">
+                    {applicantName}
+                  </strong>{" "}
+                  será marcado como recusado para{" "}
+                  <strong className="font-semibold text-app-ink">
+                    {propertyTitle}
+                  </strong>
+                  . Pode reabrir o interessado mais tarde se mudar de ideias.
+                </>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+
+          {pendingStatus === "accepted" ? (
+            <div className="rounded-3xl border border-app-border bg-app-surface-muted p-4 text-sm leading-6 text-app-text-muted">
+              Quando integrarmos email transacional, este passo poderá abrir a
+              opção de avisar os restantes interessados ou manter o processo em
+              aberto.
+            </div>
+          ) : null}
+
+          <DialogFooter className="-mx-5 -mb-5 rounded-b-[2rem] border-app-border bg-app-surface-muted/70 p-5">
+            <DialogClose
+              render={
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-11 cursor-pointer rounded-full px-5"
+                />
+              }
+            >
+              <XCircle className="size-4" />
+              Cancelar
+            </DialogClose>
+            <Button
+              type="button"
+              onClick={confirmStatusUpdate}
+              disabled={Boolean(pendingStatus && busyAction === pendingStatus)}
+              className={cn(
+                "h-11 cursor-pointer rounded-full px-5 text-app-inverse",
+                pendingStatus === "rejected"
+                  ? "bg-state-danger-icon hover:bg-state-danger-fg"
+                  : "bg-primary hover:bg-primary/90"
+              )}
+            >
+              {pendingStatus && busyAction === pendingStatus ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : pendingStatus === "rejected" ? (
+                <XCircle className="size-4" />
+              ) : (
+                <CheckCircle2 className="size-4" />
+              )}
+              {pendingStatus === "accepted"
+                ? "Confirmar seleção"
+                : "Confirmar recusa"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {enabledSections.has("actions") ? (
-        <div className="rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm">
+        <div data-tour="application-detail-actions" className="rounded-[2rem] border border-app-border bg-app-surface p-5 shadow-sm">
           <p className="text-sm font-semibold text-foreground">Ações</p>
-          <p className="mt-1 text-sm leading-6 text-slate-500">
+          <p className="mt-1 text-sm leading-6 text-app-text-subtle">
             Gerir o próximo passo deste interessado: pedir informação, marcar como
             contactado, selecionar ou recusar.
           </p>
 
           {actionError ? (
-            <p className="mt-4 rounded-2xl bg-red-50 p-3 text-sm text-red-700">
+            <p className="mt-4 rounded-2xl bg-state-danger-bg p-3 text-sm text-state-danger-fg">
               {actionError}
             </p>
           ) : null}
           {actionMessage ? (
-            <p className="mt-4 rounded-2xl bg-emerald-50 p-3 text-sm text-emerald-700">
+            <p className="mt-4 rounded-2xl bg-state-success-bg p-3 text-sm text-state-success-fg">
               {actionMessage}
             </p>
           ) : null}
@@ -364,6 +473,7 @@ export function ApplicationDetailActions({
             {canAskForApplication ? (
               <Button
                 type="button"
+                data-tour="application-action-ask-application"
                 onClick={() =>
                   openEmailAfterUpdate(
                     askForApplicationHref,
@@ -390,6 +500,7 @@ export function ApplicationDetailActions({
               <Button
                 type="button"
                 variant="outline"
+                data-tour="application-action-missing-info"
                 onClick={() =>
                   openEmailAfterUpdate(
                     missingInfoHref,
@@ -401,7 +512,7 @@ export function ApplicationDetailActions({
                   )
                 }
                 disabled={busyAction === "missing-info"}
-                className="h-11 cursor-pointer rounded-full bg-white"
+                className="h-11 cursor-pointer rounded-full bg-app-surface"
               >
                 {busyAction === "missing-info" ? (
                   <Loader2 className="size-4 animate-spin" />
@@ -416,9 +527,10 @@ export function ApplicationDetailActions({
               <Button
                 type="button"
                 variant="outline"
+                data-tour="application-action-revert-request"
                 onClick={revertRequest}
                 disabled={busyAction === "revert-request"}
-                className="h-11 cursor-pointer rounded-full bg-white"
+                className="h-11 cursor-pointer rounded-full bg-app-surface"
               >
                 {busyAction === "revert-request" ? (
                   <Loader2 className="size-4 animate-spin" />
@@ -429,13 +541,32 @@ export function ApplicationDetailActions({
               </Button>
             ) : null}
 
+            <Button
+              type="button"
+              variant="outline"
+              data-tour="application-action-contacted"
+              onClick={toggleContacted}
+              disabled={busyAction === "contacted"}
+              className="h-11 cursor-pointer rounded-full bg-app-surface"
+            >
+              {busyAction === "contacted" ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : isContacted ? (
+                <RotateCcw className="size-4" />
+              ) : (
+                <CheckCircle2 className="size-4" />
+              )}
+              {isContacted ? "Desmarcar contacto" : "Marcar como contactado"}
+            </Button>
+
             {canSelect ? (
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => updateStatus("accepted")}
+                data-tour="application-action-accept"
+                onClick={() => requestStatusUpdate("accepted")}
                 disabled={busyAction === "accepted"}
-                className="h-11 cursor-pointer rounded-full bg-white text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
+                className="h-11 cursor-pointer rounded-full bg-app-surface text-state-success-fg hover:bg-state-success-bg hover:text-state-success-fg"
               >
                 {busyAction === "accepted" ? (
                   <Loader2 className="size-4 animate-spin" />
@@ -450,9 +581,10 @@ export function ApplicationDetailActions({
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => updateStatus("rejected")}
+                data-tour="application-action-reject"
+                onClick={() => requestStatusUpdate("rejected")}
                 disabled={busyAction === "rejected"}
-                className="h-11 cursor-pointer rounded-full border-red-200 bg-white text-red-700 hover:bg-red-50 hover:text-red-800"
+                className="h-11 cursor-pointer rounded-full border-state-danger-border bg-app-surface text-state-danger-fg hover:bg-state-danger-bg hover:text-state-danger-fg"
               >
                 {busyAction === "rejected" ? (
                   <Loader2 className="size-4 animate-spin" />
@@ -467,9 +599,10 @@ export function ApplicationDetailActions({
               <Button
                 type="button"
                 variant="outline"
+                data-tour="application-action-reopen"
                 onClick={() => updateStatus("new")}
                 disabled={busyAction === "new"}
-                className="h-11 cursor-pointer rounded-full bg-white"
+                className="h-11 cursor-pointer rounded-full bg-app-surface"
               >
                 {busyAction === "new" ? (
                   <Loader2 className="size-4 animate-spin" />
@@ -484,14 +617,14 @@ export function ApplicationDetailActions({
       ) : null}
 
       {enabledSections.has("notes") ? (
-        <div className="rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm">
+        <div data-tour="application-detail-notes" className="rounded-[2rem] border border-app-border bg-app-surface p-5 shadow-sm">
           <p className="text-sm font-semibold text-foreground">Notas</p>
-          <p className="mt-1 text-sm leading-6 text-slate-500">
+          <p className="mt-1 text-sm leading-6 text-app-text-subtle">
             Registe contactos, decisões e informação recebida fora da
             plataforma. Cada nota fica anexada a este interessado.
           </p>
           {noteError ? (
-            <p className="mt-4 rounded-2xl bg-red-50 p-3 text-sm text-red-700">
+            <p className="mt-4 rounded-2xl bg-state-danger-bg p-3 text-sm text-state-danger-fg">
               {noteError}
             </p>
           ) : null}
@@ -499,16 +632,17 @@ export function ApplicationDetailActions({
             value={newNote}
             onChange={(event) => setNewNote(event.target.value)}
             placeholder="Ex: Pedi IRS em falta por email. Candidato disse que envia amanhã."
-            className="mt-4 min-h-28 rounded-2xl bg-slate-50"
+            className="mt-4 min-h-28 rounded-2xl border-app-border-strong bg-app-surface shadow-sm placeholder:text-app-text-subtle focus-visible:ring-primary/25"
             maxLength={2000}
           />
           <div className="mt-3 flex items-center justify-between gap-3">
-            <p className="text-xs text-slate-400">{newNote.length}/2000</p>
+            <p className="text-xs text-app-text-faint">{newNote.length}/2000</p>
             <Button
               type="button"
+              data-tour="application-action-add-note"
               onClick={addNote}
               disabled={busyAction === "note"}
-              className="h-10 cursor-pointer rounded-full bg-foreground px-4 text-white hover:bg-foreground/90"
+              className="h-10 cursor-pointer rounded-full bg-foreground px-4 text-app-inverse hover:bg-foreground/90"
             >
               {busyAction === "note" ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -524,10 +658,10 @@ export function ApplicationDetailActions({
               notes.map((note) => (
                 <article
                   key={note.id}
-                  className="rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3"
+                  className="rounded-3xl border border-app-border bg-app-surface-muted px-4 py-3"
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <p className="pt-2 text-xs font-medium uppercase tracking-[0.18em] text-slate-400">
+                    <p className="pt-2 text-xs font-medium uppercase tracking-[0.18em] text-app-text-faint">
                       {formatNoteDate(note.createdAt)}
                     </p>
                     <Button
@@ -537,7 +671,7 @@ export function ApplicationDetailActions({
                       onClick={() => deleteNote(note)}
                       disabled={deletingNoteId === note.id}
                       aria-label="Apagar nota"
-                      className="size-8 shrink-0 cursor-pointer rounded-full text-slate-400 hover:bg-red-50 hover:text-red-700"
+                      className="size-8 shrink-0 cursor-pointer rounded-full text-app-text-faint hover:bg-state-danger-bg hover:text-state-danger-fg"
                     >
                       {deletingNoteId === note.id ? (
                         <Loader2 className="size-4 animate-spin" />
@@ -546,13 +680,13 @@ export function ApplicationDetailActions({
                       )}
                     </Button>
                   </div>
-                  <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-700">
+                  <p className="mt-2 whitespace-pre-line text-sm leading-6 text-app-text-strong">
                     {note.text}
                   </p>
                 </article>
               ))
             ) : (
-              <div className="rounded-3xl border border-dashed border-slate-200 bg-slate-50 px-4 py-5 text-sm leading-6 text-slate-500">
+              <div className="rounded-3xl border border-dashed border-app-border bg-app-surface-muted px-4 py-5 text-sm leading-6 text-app-text-subtle">
                 Ainda não existem notas para este interessado.
               </div>
             )}

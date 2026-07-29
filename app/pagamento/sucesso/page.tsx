@@ -96,24 +96,24 @@ export default async function PaymentSuccessPage({ searchParams }: PaymentSucces
       : <AlertCircle className="size-7" />
 
   return (
-    <main className="min-h-screen bg-[#fffdfa] px-4 py-4 text-foreground sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-app-bg px-4 py-4 text-foreground sm:px-6 lg:px-8">
       <SiteHeader />
       <section className="mx-auto grid min-h-[calc(100vh-6rem)] max-w-3xl place-items-center py-16">
-        <Card className="w-full overflow-hidden rounded-[2.4rem] border-slate-200 bg-white shadow-2xl shadow-slate-900/8">
+        <Card className="w-full overflow-hidden rounded-[2.4rem] border-app-border bg-app-surface shadow-2xl shadow-app-shadow/8">
           <CardContent className="p-6 text-center sm:p-10">
-            <div className={`mx-auto grid size-16 place-items-center rounded-full ${state === "success" ? "bg-emerald-50 text-emerald-600" : state === "pending" ? "bg-amber-50 text-amber-600" : "bg-red-50 text-red-600"}`}>
+            <div className={`mx-auto grid size-16 place-items-center rounded-full ${state === "success" ? "bg-state-success-bg text-state-success-icon" : state === "pending" ? "bg-state-warning-bg text-state-warning-fg" : "bg-state-danger-bg text-state-danger-icon"}`}>
               {icon}
             </div>
-            <Badge variant="outline" className="mt-6 rounded-full bg-slate-50">Subscrição</Badge>
+            <Badge variant="outline" className="mt-6 rounded-full bg-app-surface-muted">Subscrição</Badge>
             <h1 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
-            <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-slate-600">{description}</p>
+            <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-app-text-muted">{description}</p>
 
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
-              <Link href={APP_ROUTES.dashboard} className={buttonVariants({ className: "h-11 cursor-pointer rounded-full bg-foreground px-5 text-white hover:bg-foreground/90" })}>
+              <Link href={APP_ROUTES.dashboard} className={buttonVariants({ className: "h-11 cursor-pointer rounded-full bg-foreground px-5 text-app-inverse hover:bg-foreground/90" })}>
                 Ir para o dashboard
                 <ArrowRight className="size-4" />
               </Link>
-              <BillingPortalButton className="h-11 bg-white" />
+              <BillingPortalButton className="h-11 bg-app-surface" />
             </div>
           </CardContent>
         </Card>

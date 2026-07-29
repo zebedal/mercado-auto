@@ -8,7 +8,7 @@ import { SiteFooter } from "@/components/site-footer"
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen overflow-hidden bg-[#fffdfa] text-foreground">
+    <main className="min-h-screen overflow-hidden bg-app-bg text-foreground">
       <ScrollProgress />
       <HeroSection />
       <ProcessSection />

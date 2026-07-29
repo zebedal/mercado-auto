@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation"
 import { ArrowLeft, BriefcaseBusiness, CalendarClock, CheckCircle2, Euro, FileText, Home, Mail, Phone, Users } from "lucide-react"
 
 import { ApplicationDetailActions } from "@/components/application-detail-actions"
+import { ApplicationDetailTour } from "@/components/application-detail-tour"
 import { CopyableInfoItem } from "@/components/copyable-info-item"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
@@ -134,37 +135,40 @@ export default async function ApplicationDetailPage({
     : APP_ROUTES.dashboard
 
   return (
-    <main className="min-h-screen bg-[#fffdfa] text-foreground">
-      <header className="border-b border-slate-200 bg-white/82 backdrop-blur-xl">
+    <main className="min-h-screen bg-app-bg text-foreground">
+      <header className="border-b border-app-border bg-app-surface/82 backdrop-blur-xl">
         <div className="mx-auto flex min-h-16 max-w-[1180px] items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-          <Link href={dashboardHref} className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition-colors hover:text-foreground">
+          <Link href={dashboardHref} className="inline-flex items-center gap-2 text-sm font-medium text-app-text-muted transition-colors hover:text-foreground">
             <ArrowLeft className="size-4" />
             Voltar ao dashboard
           </Link>
-          {property ? (
-            <Link href={APP_ROUTES.propertyApplication(property.slug)} className="text-sm font-medium text-primary hover:underline">
-              Ver imóvel público
-            </Link>
-          ) : null}
+          <div className="flex items-center gap-2">
+            <ApplicationDetailTour />
+            {property ? (
+              <Link href={APP_ROUTES.propertyApplication(property.slug)} className="text-sm font-medium text-primary hover:underline">
+                Ver imóvel público
+              </Link>
+            ) : null}
+          </div>
         </div>
       </header>
 
       <section className="mx-auto max-w-[1180px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div data-tour="application-detail-header" className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <div className="mb-3 flex flex-wrap items-center gap-2">
-              <Badge variant="outline" className="rounded-full bg-white">{submissionTypeLabels[application.submission_type]}</Badge>
-              <Badge className="rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-50">{statusLabels[application.status]}</Badge>
+              <Badge variant="outline" className="rounded-full bg-app-surface">{submissionTypeLabels[application.submission_type]}</Badge>
+              <Badge className="rounded-full bg-state-success-bg text-state-success-fg hover:bg-state-success-bg">{statusLabels[application.status]}</Badge>
             </div>
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{application.applicant_full_name}</h1>
-            <p className="mt-2 text-sm text-slate-500">Recebido em {formatDateTime(application.submitted_at)}</p>
+            <p className="mt-2 text-sm text-app-text-subtle">Recebido em {formatDateTime(application.submitted_at)}</p>
             {application.last_contacted_at ? (
-              <p className="mt-1 text-sm text-slate-500">Último contacto registado em {formatDateTime(application.last_contacted_at)}</p>
+              <p className="mt-1 text-sm text-app-text-subtle">Último contacto registado em {formatDateTime(application.last_contacted_at)}</p>
             ) : null}
           </div>
           {property ? (
-            <div className="rounded-3xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm">
-              <p className="text-slate-500">Imóvel</p>
+            <div className="rounded-3xl border border-app-border bg-app-surface px-4 py-3 text-sm shadow-sm">
+              <p className="text-app-text-subtle">Imóvel</p>
               <p className="font-semibold">{property.title}</p>
             </div>
           ) : null}
@@ -187,11 +191,11 @@ export default async function ApplicationDetailPage({
             />
           </aside>
 
-          <Card className="order-2 rounded-[2rem] border-slate-200 bg-white shadow-sm lg:order-1 lg:row-span-2">
+          <Card data-tour="application-detail-summary" className="order-2 rounded-[2rem] border-app-border bg-app-surface shadow-sm lg:order-1 lg:row-span-2">
             <CardContent className="p-5 sm:p-6">
               <h2 className="text-xl font-semibold tracking-tight">Resumo da candidatura</h2>
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                <CopyableInfoItem kind="email" label="Email" value={application.applicant_email} />
+                <CopyableInfoItem dataTour="application-detail-contact" kind="email" label="Email" value={application.applicant_email} />
                 <CopyableInfoItem kind="phone" label="Telefone" value={application.applicant_phone ?? "—"} />
                 <InfoItem icon={Users} label="Agregado" value={application.household_summary ?? "—"} />
                 <InfoItem icon={Euro} label="Rendimento" value={`${formatCurrency(application.monthly_income)}/mês`} />
@@ -201,24 +205,24 @@ export default async function ApplicationDetailPage({
                 <InfoItem icon={Home} label="Tipo" value={submissionTypeLabels[application.submission_type]} />
               </div>
 
-              <div className="mt-6 rounded-3xl bg-slate-50 p-4">
+              <div className="mt-6 rounded-3xl bg-app-surface-muted p-4">
                 <p className="text-sm font-semibold">Mensagem</p>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{application.message || "Sem mensagem adicional."}</p>
+                <p className="mt-2 text-sm leading-6 text-app-text-muted">{application.message || "Sem mensagem adicional."}</p>
               </div>
 
-              <div className="mt-6 rounded-3xl border border-slate-200 bg-white p-4">
+              <div data-tour="application-detail-documents" className="mt-6 rounded-3xl border border-app-border bg-app-surface p-4">
                 <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
                   <FileText className="size-4 text-primary" />
                   Documentos
                 </div>
-                <p className="mt-2 text-sm text-slate-500">Estado: {application.answers?.documents_status ?? "Sem documentos"}</p>
+                <p className="mt-2 text-sm text-app-text-subtle">Estado: {application.answers?.documents_status ?? "Sem documentos"}</p>
                 <div className="mt-4 grid gap-2 sm:grid-cols-2">
                   {uploadedDocuments.length ? uploadedDocuments.map((document) => (
-                    <div key={document} className="rounded-2xl bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700">
+                    <div key={document} className="rounded-2xl bg-app-surface-muted px-3 py-2 text-sm font-medium text-app-text-strong">
                       {document}
                     </div>
                   )) : (
-                    <div className="rounded-2xl bg-slate-50 px-3 py-3 text-sm text-slate-500 sm:col-span-2">
+                    <div className="rounded-2xl bg-app-surface-muted px-3 py-3 text-sm text-app-text-subtle sm:col-span-2">
                       Nenhum documento anexado.
                     </div>
                   )}
@@ -250,8 +254,8 @@ export default async function ApplicationDetailPage({
 
 function InfoItem({ icon: Icon, label, value }: { icon: typeof Mail; label: string; value: string }) {
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-4">
-      <div className="flex items-center gap-2 text-sm text-slate-500">
+    <div className="rounded-3xl border border-app-border bg-app-surface p-4">
+      <div className="flex items-center gap-2 text-sm text-app-text-subtle">
         <Icon className="size-4 text-primary" />
         {label}
       </div>

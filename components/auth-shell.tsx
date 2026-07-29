@@ -174,12 +174,12 @@ export function AuthShell({ mode }: AuthShellProps) {
   }
 
   return (
-    <main className="relative grid min-h-screen overflow-hidden bg-[#fbfaf8] px-4 py-6 text-foreground sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:px-8">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_14%,rgba(242,117,96,0.18),transparent_32%),radial-gradient(circle_at_90%_20%,rgba(15,23,42,0.10),transparent_30%)]" />
+    <main className="relative grid min-h-screen overflow-hidden bg-app-bg px-4 py-6 text-foreground sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:px-8">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_14%,rgba(47,111,94,0.026),transparent_32%),radial-gradient(circle_at_90%_20%,rgba(15,23,42,0.10),transparent_30%)]" />
 
-      <section className="relative z-10 mx-auto flex w-full max-w-xl flex-col justify-between rounded-[2rem] border border-white/70 bg-foreground p-7 text-white shadow-2xl shadow-slate-900/14 lg:max-w-none">
+      <section className="relative z-10 mx-auto flex w-full max-w-xl flex-col justify-between rounded-[2rem] border border-app-surface/70 bg-foreground p-7 text-app-inverse shadow-2xl shadow-app-shadow/14 lg:max-w-none">
         <Link href={APP_ROUTES.home} className="flex items-center gap-2.5" aria-label="CasaPronta, início">
-          <span className="grid size-10 place-items-center rounded-full bg-white text-foreground">
+          <span className="grid size-10 place-items-center rounded-full bg-app-surface text-foreground">
             <KeyRound className="size-5" />
           </span>
           <span className="text-lg font-semibold tracking-tight">CasaPronta</span>
@@ -190,24 +190,24 @@ export function AuthShell({ mode }: AuthShellProps) {
           <h1 className="mt-4 max-w-lg text-5xl font-semibold leading-[0.98] tracking-tight sm:text-6xl">
             Arrendamento organizado desde o primeiro contacto.
           </h1>
-          <p className="mt-6 max-w-md text-base leading-7 text-white/68">
+          <p className="mt-6 max-w-md text-base leading-7 text-app-inverse/68">
             Login por email/password, Google ou Facebook acaba sempre no mesmo utilizador Supabase, com um UUID único para ligarmos aos seus dados.
           </p>
         </div>
 
-        <div className="grid gap-3 text-sm text-white/62 sm:grid-cols-3">
-          <span className="rounded-2xl bg-white/8 p-3">Imóveis</span>
-          <span className="rounded-2xl bg-white/8 p-3">Candidaturas</span>
-          <span className="rounded-2xl bg-white/8 p-3">Documentos</span>
+        <div className="grid gap-3 text-sm text-app-inverse/62 sm:grid-cols-3">
+          <span className="rounded-2xl bg-app-surface/8 p-3">Imóveis</span>
+          <span className="rounded-2xl bg-app-surface/8 p-3">Candidaturas</span>
+          <span className="rounded-2xl bg-app-surface/8 p-3">Documentos</span>
         </div>
       </section>
 
       <section className="relative z-10 mx-auto flex w-full max-w-md items-center py-10 lg:py-0">
-        <div className="w-full rounded-[2rem] border border-white/70 bg-white/86 p-5 shadow-2xl shadow-slate-900/10 backdrop-blur-2xl sm:p-7">
+        <div className="w-full rounded-[2rem] border border-app-surface/70 bg-app-surface/86 p-5 shadow-2xl shadow-app-shadow/10 backdrop-blur-2xl sm:p-7">
           <div>
             <p className="text-sm font-medium text-primary">{copy.eyebrow}</p>
             <h2 className="mt-2 text-3xl font-semibold tracking-tight">{copy.title}</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-600">{copy.description}</p>
+            <p className="mt-3 text-sm leading-6 text-app-text-muted">{copy.description}</p>
           </div>
 
           <div className="mt-6 grid gap-2 sm:grid-cols-2">
@@ -216,7 +216,7 @@ export function AuthShell({ mode }: AuthShellProps) {
               variant="outline"
               disabled={Boolean(socialProvider)}
               onClick={() => signInWithProvider("google")}
-              className="h-11 rounded-full bg-white hover:cursor-pointer"
+              className="h-11 rounded-full bg-app-surface hover:cursor-pointer"
             >
               {socialProvider === "google" ? <Loader2 className="size-4 animate-spin" /> : <GoogleLogo />}
               Continuar com Google
@@ -226,14 +226,14 @@ export function AuthShell({ mode }: AuthShellProps) {
               variant="outline"
               disabled={Boolean(socialProvider)}
               onClick={() => signInWithProvider("facebook")}
-              className="h-11 rounded-full bg-white hover:cursor-pointer"
+              className="h-11 rounded-full bg-app-surface hover:cursor-pointer"
             >
               {socialProvider === "facebook" ? <Loader2 className="size-4 animate-spin" /> : <FacebookLogo />}
               Continuar com Facebook
             </Button>
           </div>
 
-          <div className="my-6 flex items-center gap-3 text-xs text-slate-400">
+          <div className="my-6 flex items-center gap-3 text-xs text-app-text-faint">
             <Separator className="flex-1" />
             ou com email
             <Separator className="flex-1" />
@@ -242,10 +242,10 @@ export function AuthShell({ mode }: AuthShellProps) {
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             {mode === "register" && (
               <label className="block">
-                <span className="mb-1.5 block text-sm font-medium text-slate-700">Nome</span>
+                <span className="mb-1.5 block text-sm font-medium text-app-text-strong">Nome</span>
                 <Input
                   autoComplete="name"
-                  className="h-11 rounded-2xl bg-white"
+                  className="h-11 rounded-2xl bg-app-surface"
                   placeholder="O seu nome"
                   aria-invalid={Boolean(errors.fullName)}
                   {...register("fullName", {
@@ -253,15 +253,15 @@ export function AuthShell({ mode }: AuthShellProps) {
                     minLength: { value: 3, message: "O nome deve ter pelo menos 3 caracteres." },
                   })}
                 />
-                {errors.fullName?.message && <p className="mt-1.5 text-xs font-medium text-red-600">{errors.fullName.message}</p>}
+                {errors.fullName?.message && <p className="mt-1.5 text-xs font-medium text-state-danger-icon">{errors.fullName.message}</p>}
               </label>
             )}
 
             <label className="block">
-              <span className="mb-1.5 block text-sm font-medium text-slate-700">Email</span>
+              <span className="mb-1.5 block text-sm font-medium text-app-text-strong">Email</span>
               <Input
                 autoComplete="email"
-                className="h-11 rounded-2xl bg-white"
+                className="h-11 rounded-2xl bg-app-surface"
                 placeholder="nome@email.pt"
                 type="email"
                 aria-invalid={Boolean(errors.email)}
@@ -270,15 +270,15 @@ export function AuthShell({ mode }: AuthShellProps) {
                   pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Indique um email válido." },
                 })}
               />
-              {errors.email?.message && <p className="mt-1.5 text-xs font-medium text-red-600">{errors.email.message}</p>}
+              {errors.email?.message && <p className="mt-1.5 text-xs font-medium text-state-danger-icon">{errors.email.message}</p>}
             </label>
 
             <label className="block">
-              <span className="mb-1.5 block text-sm font-medium text-slate-700">Password</span>
+              <span className="mb-1.5 block text-sm font-medium text-app-text-strong">Password</span>
               <div className="relative">
                 <Input
                   autoComplete={mode === "login" ? "current-password" : "new-password"}
-                  className="h-11 rounded-2xl bg-white pr-11"
+                  className="h-11 rounded-2xl bg-app-surface pr-11"
                   placeholder="••••••••"
                   type={showPassword ? "text" : "password"}
                   aria-invalid={Boolean(errors.password)}
@@ -290,20 +290,20 @@ export function AuthShell({ mode }: AuthShellProps) {
                 <button
                   type="button"
                   onClick={() => setShowPassword((value) => !value)}
-                  className="absolute right-3 top-1/2 grid size-7 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-slate-500 hover:bg-slate-100"
+                  className="absolute right-3 top-1/2 grid size-7 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-app-text-subtle hover:bg-app-surface-subtle"
                   aria-label={showPassword ? "Esconder password" : "Mostrar password"}
                 >
                   {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                 </button>
               </div>
-              {errors.password?.message && <p className="mt-1.5 text-xs font-medium text-red-600">{errors.password.message}</p>}
+              {errors.password?.message && <p className="mt-1.5 text-xs font-medium text-state-danger-icon">{errors.password.message}</p>}
             </label>
 
             {(authError || successMessage) && (
               <p
                 className={cn(
                   "flex gap-2 rounded-2xl border px-3 py-2 text-sm",
-                  authError ? "border-red-200 bg-red-50 text-red-700" : "border-primary/20 bg-accent text-primary"
+                  authError ? "border-state-danger-border bg-state-danger-bg text-state-danger-fg" : "border-primary/20 bg-accent text-primary"
                 )}
               >
                 {authError && <AlertCircle className="mt-0.5 size-4 shrink-0" />}
@@ -317,7 +317,7 @@ export function AuthShell({ mode }: AuthShellProps) {
             </Button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-slate-600">
+          <p className="mt-6 text-center text-sm text-app-text-muted">
             {copy.switchText} {" "}
             <Link href={copy.switchHref} className="font-medium text-primary hover:cursor-pointer hover:underline">
               {copy.switchCta}

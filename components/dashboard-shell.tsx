@@ -18,7 +18,10 @@ import {
   Home,
   Inbox,
   KeyRound,
+  LandPlot,
   MapPin,
+  Shapes,
+  UsersRound,
   MessageSquareText,
   MoreHorizontal,
   Pencil,
@@ -27,6 +30,7 @@ import {
   Trash2
 } from "lucide-react";
 
+import { DashboardTour } from "@/components/dashboard-tour";
 import { AccountActions } from "@/components/site-header";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -105,34 +109,42 @@ const statusMeta: Record<PropertyStatus, { label: string; className: string }> =
   {
     draft: {
       label: "Rascunho",
-      className: "bg-amber-50 text-amber-700 border-amber-200"
+      className: "bg-state-warning-bg text-state-warning-fg border-state-warning-border"
     },
     published: {
       label: "Publicado",
-      className: "bg-emerald-50 text-emerald-700 border-emerald-200"
+      className: "bg-state-success-bg text-state-success-fg border-state-success-border"
     },
     paused: {
       label: "Pausado",
-      className: "bg-slate-100 text-slate-700 border-slate-200"
+      className: "bg-app-surface-subtle text-app-text-strong border-app-border"
     },
     archived: {
       label: "Arquivado",
-      className: "bg-amber-50 text-amber-700 border-amber-200"
+      className: "bg-state-warning-bg text-state-warning-fg border-state-warning-border"
     }
   };
 
 const applicationStatusChipClass: Record<ApplicationStatus, string> = {
-  new: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  reviewing: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  visit_requested: "border-sky-200 bg-sky-50 text-sky-700",
-  visit_scheduled: "border-sky-200 bg-sky-50 text-sky-700",
-  visited: "border-sky-200 bg-sky-50 text-sky-700",
-  invited_to_apply: "border-slate-200 bg-slate-100 text-slate-700",
-  application_submitted: "border-slate-200 bg-slate-100 text-slate-700",
-  shortlisted: "border-slate-200 bg-slate-100 text-slate-700",
-  rejected: "border-slate-200 bg-slate-100 text-slate-700",
-  accepted: "border-slate-200 bg-slate-100 text-slate-700",
-  withdrawn: "border-slate-200 bg-slate-100 text-slate-500"
+  new: "border-state-success-border bg-state-success-bg text-state-success-fg",
+  reviewing: "border-app-border bg-app-surface text-app-text-strong",
+  visit_requested: "border-state-success-border bg-state-success-bg text-state-success-fg",
+  visit_scheduled: "border-app-border bg-app-surface text-app-text-strong",
+  visited: "border-app-border bg-app-surface text-app-text-strong",
+  invited_to_apply: "border-warm-accent-border bg-warm-accent-soft text-warm-accent-foreground",
+  application_submitted: "border-app-border-strong bg-app-surface-muted text-app-ink",
+  shortlisted: "border-warm-accent-border bg-warm-accent-soft text-warm-accent-foreground",
+  rejected: "border-state-danger-border bg-state-danger-bg text-state-danger-fg",
+  accepted: "border-state-success-border bg-state-success-bg text-state-success-fg",
+  withdrawn: "border-app-border bg-app-surface text-app-text-subtle"
+};
+
+const applicationStatusShortLabels: Partial<Record<ApplicationStatus, string>> = {
+  application_submitted: "Recebida",
+  invited_to_apply: "A completar",
+  visit_requested: "Novo",
+  visit_scheduled: "Contactado",
+  visited: "Contactado"
 };
 
 const dashboardFade = {
@@ -523,23 +535,23 @@ export function DashboardShell({
       initial="hidden"
       animate="show"
       variants={dashboardStagger}
-      className="min-h-screen bg-[#fffdfa] text-foreground"
+      className="min-h-screen bg-app-bg text-foreground"
     >
       {toast ? (
         <motion.div
           initial={{ opacity: 0, y: -18, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          className="fixed left-1/2 top-5 z-[70] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-3xl border border-emerald-100 bg-white/94 p-4 text-sm shadow-2xl shadow-slate-900/14 backdrop-blur-2xl"
+          className="fixed left-1/2 top-5 z-[70] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-3xl border border-state-success-border/70 bg-app-surface/94 p-4 text-sm shadow-2xl shadow-app-shadow/14 backdrop-blur-2xl"
           role="status"
           aria-live="polite"
         >
           <div className="flex items-start gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-state-success-bg text-state-success-icon">
               <Check className="size-4" />
             </span>
             <div>
               <p className="font-semibold text-foreground">{toast.title}</p>
-              <p className="mt-1 leading-5 text-slate-600">
+              <p className="mt-1 leading-5 text-app-text-muted">
                 {toast.description}
               </p>
             </div>
@@ -561,8 +573,8 @@ export function DashboardShell({
                 className={cn(
                   "mb-2 grid size-11 place-items-center rounded-2xl",
                   confirmAction?.type === "delete"
-                    ? "bg-red-50 text-red-600"
-                    : "bg-amber-50 text-amber-600"
+                    ? "bg-state-danger-bg text-state-danger-icon"
+                    : "bg-state-warning-bg text-state-warning-fg"
                 )}
               >
                 {confirmAction?.type === "delete" ? (
@@ -584,11 +596,11 @@ export function DashboardShell({
             </DialogHeader>
 
             {confirmAction?.property ? (
-              <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-3">
-                <p className="text-sm font-semibold text-slate-900">
+              <div className="mt-5 rounded-2xl border border-app-border bg-app-surface-muted p-3">
+                <p className="text-sm font-semibold text-app-ink">
                   {confirmAction.property.title}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-app-text-subtle">
                   {confirmAction.property.typology} ·{" "}
                   {confirmAction.property.locality}
                 </p>
@@ -596,13 +608,13 @@ export function DashboardShell({
             ) : null}
           </div>
 
-          <DialogFooter className="rounded-b-[2rem] border-slate-200 bg-slate-50/80 p-4">
+          <DialogFooter className="rounded-b-[2rem] border-app-border bg-app-surface-muted/80 p-4">
             <DialogClose
               render={
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-11 cursor-pointer rounded-full bg-white px-5"
+                  className="h-11 cursor-pointer rounded-full bg-app-surface px-5"
                 />
               }
             >
@@ -624,10 +636,10 @@ export function DashboardShell({
                 void archiveProperty(confirmAction.property.id);
               }}
               className={cn(
-                "h-11 cursor-pointer rounded-full px-5 text-white",
+                "h-11 cursor-pointer rounded-full px-5 text-app-inverse",
                 confirmAction?.type === "delete"
-                  ? "bg-red-600 hover:bg-red-700"
-                  : "bg-amber-600 hover:bg-amber-700"
+                  ? "bg-state-danger-icon hover:bg-state-danger-fg"
+                  : "bg-state-warning-fg hover:bg-state-warning-fg/90"
               )}
             >
               {confirmAction?.type === "delete"
@@ -639,7 +651,7 @@ export function DashboardShell({
       </Dialog>
       <motion.header
         variants={dashboardFade}
-        className="sticky top-0 z-40 border-b border-slate-200 bg-white/82 backdrop-blur-xl"
+        className="sticky top-0 z-40 border-b border-app-border bg-app-surface/82 backdrop-blur-xl"
       >
         <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link
@@ -647,7 +659,7 @@ export function DashboardShell({
             className="flex items-center gap-2.5"
             aria-label="CasaPronta, início"
           >
-            <span className="grid size-9 place-items-center rounded-xl bg-foreground text-white">
+            <span className="grid size-9 place-items-center rounded-xl bg-foreground text-app-inverse">
               <KeyRound className="size-5" />
             </span>
             <span className="text-lg font-semibold tracking-tight">
@@ -655,23 +667,24 @@ export function DashboardShell({
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-1 rounded-full bg-slate-100 p-1 text-sm md:flex">
-            <span className="inline-flex h-8 items-center gap-2 rounded-full bg-white px-3 font-medium shadow-sm">
+          <nav className="hidden items-center gap-1 rounded-full bg-app-surface-subtle p-1 text-sm md:flex">
+            <span className="inline-flex h-8 items-center gap-2 rounded-full bg-app-surface px-3 font-medium shadow-sm">
               <Home className="size-4 text-primary" />
               Imóveis
             </span>
-            <span className="inline-flex h-8 items-center gap-2 rounded-full px-3 text-slate-600">
+            <span className="inline-flex h-8 items-center gap-2 rounded-full px-3 text-app-text-muted">
               <Inbox className="size-4" />
               Interessados
             </span>
           </nav>
 
           <div className="flex items-center gap-2">
+            <DashboardTour className="border-app-border bg-app-surface" />
             <Link
               href={APP_ROUTES.newProperty}
               className={buttonVariants({
                 className:
-                  "h-9 cursor-pointer rounded-full bg-foreground px-4 text-white hover:bg-foreground/90"
+                  "h-9 cursor-pointer rounded-full bg-foreground px-4 text-app-inverse hover:bg-foreground/90"
               })}
             >
               <Plus className="size-4" />
@@ -688,11 +701,11 @@ export function DashboardShell({
           className="mb-6 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between"
         >
           <div>
-            <p className="text-sm font-medium text-slate-500">Dashboard</p>
+            <p className="text-sm font-medium text-app-text-subtle">Dashboard</p>
             <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
               Os seus imóveis
             </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-app-text-muted">
               Acompanhe páginas públicas e interessados sem sair do mesmo
               painel.
             </p>
@@ -702,7 +715,7 @@ export function DashboardShell({
         {dataError ? (
           <motion.div
             variants={dashboardFade}
-            className="mb-6 rounded-3xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800"
+            className="mb-6 rounded-3xl border border-state-warning-border bg-state-warning-bg p-4 text-sm text-state-warning-fg"
           >
             Não consegui carregar tudo da base de dados: {dataError}
           </motion.div>
@@ -711,7 +724,7 @@ export function DashboardShell({
         {actionError ? (
           <motion.div
             variants={dashboardFade}
-            className="mb-6 rounded-3xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+            className="mb-6 rounded-3xl border border-state-danger-border bg-state-danger-bg p-4 text-sm text-state-danger-fg"
           >
             {actionError}
           </motion.div>
@@ -724,22 +737,23 @@ export function DashboardShell({
             variants={dashboardStagger}
             className="grid gap-6 lg:grid-cols-[390px_1fr]"
           >
-            <section className="space-y-4">
+            <section data-tour="property-sidebar" className="space-y-4">
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <h2 className="text-xl font-semibold tracking-tight">
                     Imóveis
                   </h2>
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-app-text-subtle">
                     {publishedPropertiesCount} publicado
                     {publishedPropertiesCount === 1 ? "" : "s"}
                   </p>
                 </div>
                 <Link
                   href={APP_ROUTES.newProperty}
+                  data-tour="add-property"
                   className={buttonVariants({
                     variant: "outline",
-                    className: "h-10 cursor-pointer rounded-full bg-white"
+                    className: "h-10 cursor-pointer rounded-full bg-app-surface"
                   })}
                 >
                   <Plus className="size-4" />
@@ -764,22 +778,22 @@ export function DashboardShell({
                       onClick={() => selectProperty(property.id)}
                       aria-pressed={isSelected}
                       className={cn(
-                        "relative w-full cursor-pointer overflow-hidden rounded-[1.7rem] border bg-white p-4 text-left shadow-sm transition-all hover:border-emerald-300/70 hover:shadow-lg hover:shadow-emerald-900/5",
+                        "relative w-full cursor-pointer overflow-hidden rounded-[1.7rem] border bg-app-surface p-4 text-left shadow-sm transition-all hover:border-state-success-border hover:shadow-lg hover:shadow-state-success-fg/5",
                         isSelected
-                          ? "border-emerald-300 bg-emerald-50/70 shadow-md shadow-emerald-900/8 ring-4 ring-emerald-100"
-                          : "border-slate-200"
+                          ? "border-state-success-border bg-state-success-bg/70 shadow-md shadow-state-success-fg/8 ring-4 ring-state-success-border/45"
+                          : "border-app-border"
                       )}
                     >
                       {isSelected ? (
                         <motion.span
                           layoutId="selected-property-card-indicator"
-                          className="absolute inset-y-4 left-0 w-1 rounded-r-full bg-emerald-500"
+                          className="absolute inset-y-4 left-0 w-1 rounded-r-full bg-state-success-icon"
                           transition={{ duration: 0.28, ease: "easeOut" }}
                         />
                       ) : null}
 
                       <div className="flex gap-4">
-                        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-slate-100">
+                        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-app-surface-subtle">
                           <Image
                             src={property.imageUrls[0]}
                             alt="Imagem do imóvel"
@@ -792,7 +806,7 @@ export function DashboardShell({
                               initial={{ opacity: 0, scale: 0.65, y: -4 }}
                               animate={{ opacity: 1, scale: 1, y: 0 }}
                               transition={{ duration: 0.24, ease: "easeOut" }}
-                              className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-emerald-500 text-white shadow-lg shadow-emerald-500/25 ring-2 ring-white"
+                              className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-state-success-icon text-app-inverse shadow-lg shadow-state-success-icon/25 ring-2 ring-app-surface"
                               aria-hidden="true"
                             >
                               <Check className="size-4" />
@@ -814,8 +828,8 @@ export function DashboardShell({
                               className={cn(
                                 "text-xs transition-colors",
                                 isSelected
-                                  ? "font-medium text-emerald-700"
-                                  : "text-slate-400"
+                                  ? "font-medium text-state-success-fg"
+                                  : "text-app-text-faint"
                               )}
                             >
                               {isSelected
@@ -827,13 +841,13 @@ export function DashboardShell({
                             className={cn(
                               "mt-2 line-clamp-2 font-semibold leading-tight transition-colors",
                               isSelected
-                                ? "text-emerald-950"
+                                ? "text-app-ink"
                                 : "text-foreground"
                             )}
                           >
                             {property.title}
                           </h3>
-                          <p className="mt-1 text-sm text-slate-500">
+                          <p className="mt-1 text-sm text-app-text-subtle">
                             {property.typology} · {property.locality}
                           </p>
                           <p className="mt-2 text-sm font-semibold text-foreground">
@@ -850,9 +864,9 @@ export function DashboardShell({
             {selectedProperty ? (
               <section className="space-y-5">
                 <motion.div variants={dashboardFade}>
-                  <Card className="overflow-hidden rounded-[2rem] border-slate-200 bg-white shadow-sm">
+                  <Card className="overflow-hidden rounded-[2rem] border-app-border bg-app-surface shadow-sm">
                     <CardContent className="p-0">
-                      <div className="relative min-h-[300px] overflow-hidden bg-slate-100">
+                      <div className="relative min-h-[300px] overflow-hidden bg-app-surface-subtle">
                         <Image
                           src={selectedProperty.imageUrls[0]}
                           alt={selectedProperty.title}
@@ -861,9 +875,9 @@ export function DashboardShell({
                           sizes="(min-width: 1280px) 780px, 100vw"
                           className="object-cover"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/78 via-slate-950/16 to-transparent" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-app-overlay/78 via-app-overlay/16 to-transparent" />
                         <div className="absolute left-5 top-5 flex flex-wrap items-center gap-2">
-                          <Badge className="rounded-full bg-white/18 text-white backdrop-blur-md hover:bg-white/18">
+                          <Badge className="rounded-full bg-app-surface/18 text-app-inverse backdrop-blur-md hover:bg-app-surface/18">
                             {
                               applicationModeLabels[
                                 selectedProperty.applicationMode
@@ -873,20 +887,20 @@ export function DashboardShell({
                           <Badge
                             variant="outline"
                             className={cn(
-                              "rounded-full border bg-white/90 backdrop-blur",
+                              "rounded-full border bg-app-surface/90 backdrop-blur",
                               statusMeta[selectedProperty.status].className
                             )}
                           >
                             {statusMeta[selectedProperty.status].label}
                           </Badge>
                         </div>
-                        <div className="absolute bottom-5 left-5 right-5 text-white">
+                        <div className="absolute bottom-5 left-5 right-5 text-app-inverse">
                           <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
                             <div>
                               <h2 className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
                                 {selectedProperty.title}
                               </h2>
-                              <p className="mt-2 text-sm text-white/78">
+                              <p className="mt-2 text-sm text-app-inverse/78">
                                 {selectedProperty.locality},{" "}
                                 {selectedProperty.municipality}
                               </p>
@@ -895,9 +909,10 @@ export function DashboardShell({
                               {selectedProperty.status === "published" ? (
                                 <Link
                                   href={publicPath}
+                                  data-tour="public-page"
                                   className={buttonVariants({
                                     className:
-                                      "h-10 cursor-pointer rounded-full bg-white px-4 text-slate-950 hover:bg-white/92"
+                                      "h-10 cursor-pointer rounded-full bg-app-surface px-4 text-app-ink hover:bg-app-surface/92"
                                   })}
                                 >
                                   Ver página pública
@@ -908,10 +923,11 @@ export function DashboardShell({
                                 href={APP_ROUTES.editProperty(
                                   selectedProperty.id
                                 )}
+                                data-tour="edit-property"
                                 className={buttonVariants({
                                   variant: "outline",
                                   className:
-                                    "h-10 cursor-pointer rounded-full border-white/35 bg-white/14 px-4 text-white backdrop-blur-md hover:bg-white/22 hover:text-white"
+                                    "h-10 cursor-pointer rounded-full border-app-surface/80 bg-app-surface px-4 text-app-ink shadow-sm hover:bg-app-surface/92 hover:text-app-ink"
                                 })}
                               >
                                 <Pencil className="size-4" />
@@ -922,48 +938,57 @@ export function DashboardShell({
                         </div>
                       </div>
 
-                      <div className="grid gap-3 p-5 sm:grid-cols-4">
+                      <div data-tour="property-summary" className="grid gap-3 p-5 sm:grid-cols-4">
                         {[
                           {
                             label: "Renda",
                             value:
                               formatCurrency(selectedProperty.rentMonthly) +
-                              "/mês"
+                              "/mês",
+                            icon: KeyRound
                           },
                           {
                             label: "Tipologia",
-                            value: selectedProperty.typology
+                            value: selectedProperty.typology,
+                            icon: Shapes
                           },
                           {
                             label: "Área",
-                            value: String(selectedProperty.areaSqm) + " m²"
+                            value: String(selectedProperty.areaSqm) + " m²",
+                            icon: LandPlot
                           },
                           {
                             label: "Interessados",
-                            value: String(selectedProperty.applicationCount)
+                            value: String(selectedProperty.applicationCount),
+                            icon: UsersRound
                           }
-                        ].map((item) => (
-                          <div
-                            key={item.label}
-                            className="rounded-2xl bg-slate-50 p-4"
-                          >
-                            <p className="text-sm text-slate-500">
-                              {item.label}
-                            </p>
-                            <p className="mt-1 font-semibold tracking-tight">
-                              {item.value}
-                            </p>
-                          </div>
-                        ))}
+                        ].map((item) => {
+                          const MetricIcon = item.icon;
+
+                          return (
+                            <div
+                              key={item.label}
+                              className="rounded-2xl border border-app-border bg-app-surface p-4 shadow-sm"
+                            >
+                              <MetricIcon className="mb-3 size-4 text-app-text-subtle" />
+                              <p className="text-sm text-app-text-subtle">
+                                {item.label}
+                              </p>
+                              <p className="mt-1 font-semibold tracking-tight text-app-ink">
+                                {item.value}
+                              </p>
+                            </div>
+                          );
+                        })}
                       </div>
 
-                      <div className="grid gap-3 border-t border-slate-100 p-5 xl:grid-cols-[1fr_auto] xl:items-center">
-                        <div className="min-w-0 rounded-2xl bg-slate-50 p-3">
-                          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-slate-400">
+                      <div className="grid gap-3 border-t border-app-border/60 p-5 xl:grid-cols-[1fr_auto] xl:items-center">
+                        <div data-tour="public-link" className="min-w-0 rounded-2xl border border-app-border bg-app-surface p-3 shadow-sm">
+                          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-app-text-faint">
                             Link público
                           </p>
                           <div className="flex min-w-0 items-center gap-2">
-                            <span className="min-w-0 flex-1 truncate font-mono text-xs text-slate-600">
+                            <span className="min-w-0 flex-1 truncate font-mono text-xs text-app-text-muted">
                               {publicLink}
                             </span>
                             <Button
@@ -971,7 +996,7 @@ export function DashboardShell({
                               size="icon"
                               variant="outline"
                               onClick={copyLink}
-                              className="size-8 shrink-0 cursor-pointer bg-white"
+                              className="size-8 shrink-0 cursor-pointer bg-app-bg hover:bg-app-surface-muted"
                               aria-label="Copiar link público"
                             >
                               {copied ? (
@@ -983,7 +1008,7 @@ export function DashboardShell({
                           </div>
                         </div>
 
-                        <div className="flex flex-col gap-2 sm:flex-row xl:justify-end">
+                        <div data-tour="property-actions" className="flex flex-col gap-2 sm:flex-row xl:justify-end">
                           {selectedProperty.status !== "published" ? (
                             <Button
                               type="button"
@@ -1001,7 +1026,7 @@ export function DashboardShell({
                                     : undefined
                                 )
                               }
-                              className="h-11 cursor-pointer rounded-full bg-white"
+                              className="h-11 cursor-pointer rounded-full bg-app-surface"
                             >
                               <PlayCircle className="size-4" />
                               {selectedProperty.status === "archived"
@@ -1024,7 +1049,7 @@ export function DashboardShell({
                                 property: selectedProperty
                               })
                             }
-                            className="h-11 cursor-pointer rounded-full border-amber-200 bg-white px-5 text-amber-700 hover:bg-amber-50 hover:text-amber-800"
+                            className="h-11 cursor-pointer rounded-full border-state-warning-border bg-app-surface px-5 text-state-warning-fg hover:bg-state-warning-bg hover:text-state-warning-fg"
                           >
                             <Archive className="size-4" />
                             Arquivar
@@ -1041,7 +1066,7 @@ export function DashboardShell({
                                 property: selectedProperty
                               })
                             }
-                            className="h-11 cursor-pointer rounded-full border-red-300 bg-red-50 px-5 text-red-700 hover:bg-red-100 hover:text-red-900"
+                            className="h-11 cursor-pointer rounded-full border-state-danger-border bg-state-danger-bg px-5 text-state-danger-fg hover:bg-state-danger-bg hover:text-state-danger-fg"
                           >
                             <Trash2 className="size-4" />
                             Apagar
@@ -1054,23 +1079,25 @@ export function DashboardShell({
 
                 <motion.section
                   variants={dashboardFade}
-                  className="rounded-[2rem] border border-slate-200 bg-white shadow-sm"
+                  data-tour="applications-section"
+                  className="relative rounded-[2rem] border border-app-border bg-app-surface shadow-sm"
                 >
-                  <div className="border-b border-slate-200 p-5">
+                  <div className="relative border-b border-app-border p-5">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <div>
                         <h2 className="text-xl font-semibold tracking-tight">
                           Interessados recentes
                         </h2>
-                        <p className="text-sm text-slate-500">
+                        <p className="text-sm text-app-text-subtle">
                           Pedidos de visita e candidaturas recebidos neste
                           imóvel.
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
+                        <DashboardTour />
                         <Badge
                           variant="outline"
-                          className="w-fit rounded-full bg-slate-50"
+                          className="w-fit rounded-full bg-app-surface-muted"
                         >
                           {filteredApplications.length} de{" "}
                           {selectedProperty.applicationCount}
@@ -1078,21 +1105,22 @@ export function DashboardShell({
                         <Button
                           type="button"
                           variant="outline"
+                          data-tour="application-filters"
                           onClick={() =>
                             setIsFiltersOpen((current) => !current)
                           }
                           aria-expanded={isFiltersOpen}
                           className={cn(
-                            "h-9 cursor-pointer rounded-full bg-white px-3",
+                            "h-9 cursor-pointer rounded-full bg-app-surface px-3 text-app-text-strong hover:bg-app-surface-muted",
                             hasActiveFilters || isFiltersOpen
-                              ? "border-primary/35 bg-primary/8 text-primary hover:bg-primary/12"
+                              ? "border-app-border-strong bg-app-surface-muted text-app-ink hover:bg-app-surface-muted"
                               : ""
                           )}
                         >
                           <Filter className="size-4" />
                           Filtros
                           {hasActiveFilters ? (
-                            <span className="ml-0.5 grid size-5 place-items-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">
+                            <span className="ml-0.5 grid size-5 place-items-center rounded-full bg-app-ink text-[11px] font-semibold text-app-inverse">
                               !
                             </span>
                           ) : null}
@@ -1102,20 +1130,20 @@ export function DashboardShell({
 
                     {isFiltersOpen ? (
                       <motion.div
-                        initial={{ opacity: 0, height: 0, y: -6 }}
-                        animate={{ opacity: 1, height: "auto", y: 0 }}
-                        exit={{ opacity: 0, height: 0, y: -6 }}
-                        transition={{ duration: 0.22, ease: "easeOut" }}
-                        className="mt-5 overflow-hidden rounded-3xl border border-slate-200 bg-slate-50/70 p-3"
+                        initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                        transition={{ duration: 0.18, ease: "easeOut" }}
+                        className="absolute right-5 top-[calc(100%-0.75rem)] z-30 w-[min(42rem,calc(100vw-2rem))] overflow-visible rounded-3xl border border-app-border bg-app-surface p-3 shadow-2xl shadow-app-shadow/12"
                       >
-                        <div className="grid gap-3 xl:grid-cols-[1fr_180px_180px_190px_auto]">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                           <Input
                             value={applicationSearch}
                             onChange={(event) =>
                               setApplicationSearch(event.target.value)
                             }
                             placeholder="Pesquisar por nome, mensagem ou situação"
-                            className="h-10 rounded-full bg-white px-4"
+                            className="h-10 w-full min-w-0 rounded-full bg-app-surface px-4 sm:col-span-3"
                           />
                           <FilterSelect
                             label="Tipo"
@@ -1165,7 +1193,7 @@ export function DashboardShell({
                             variant="ghost"
                             onClick={clearApplicationFilters}
                             disabled={!hasActiveFilters}
-                            className="h-10 cursor-pointer rounded-full px-3 text-slate-500 hover:text-foreground xl:w-fit"
+                            className="h-10 w-full cursor-pointer rounded-full px-3 text-app-text-subtle hover:bg-app-surface-muted hover:text-app-ink sm:col-span-3 sm:justify-self-end sm:px-4 md:w-fit"
                           >
                             <RotateCcw className="size-4" />
                             Limpar
@@ -1177,7 +1205,7 @@ export function DashboardShell({
 
                   {selectedApplications.length ? (
                     filteredApplications.length ? (
-                      <div className="divide-y divide-slate-100">
+                      <div className="grid gap-4 p-4">
                         {paginatedApplications.map((applicant) => (
                           <article
                             key={applicant.id}
@@ -1202,33 +1230,37 @@ export function DashboardShell({
                                 );
                               }
                             }}
-                            className="grid cursor-pointer gap-4 p-5 transition-colors hover:bg-slate-50/70 xl:grid-cols-[1fr_180px_64px] xl:items-center"
+                            className="group cursor-pointer rounded-[1.75rem] border border-app-border bg-app-bg p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-app-border-strong hover:bg-app-surface-muted/45 hover:shadow-md hover:shadow-app-shadow/6 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary/20 sm:p-5"
                           >
-                            <div>
-                              <div className="flex items-start justify-between gap-4">
-                                <div className="min-w-0">
-                                  <div className="flex flex-wrap items-center gap-2">
-                                    <h3 className="font-semibold">
-                                      {applicant.applicantName}
-                                    </h3>
-                                    <Badge
-                                      variant="outline"
-                                      className={cn(
-                                        "rounded-full border",
-                                        applicationStatusChipClass[
-                                          applicant.status
-                                        ]
-                                      )}
-                                    >
-                                      {statusLabels[applicant.status]}
-                                    </Badge>
-                                  </div>
-                                  <p className="mt-2 text-sm leading-6 text-slate-600">
-                                    {applicant.message}
-                                  </p>
+                            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                              <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <h3 className="text-lg font-semibold tracking-tight text-app-ink">
+                                    {applicant.applicantName}
+                                  </h3>
+                                  <time
+                                    className="rounded-full bg-app-surface px-2.5 py-1 text-xs font-medium text-app-text-subtle shadow-sm ring-1 ring-app-border/70 sm:hidden"
+                                    dateTime={applicant.submittedAt}
+                                    title={formatApplicationFullDate(
+                                      applicant.submittedAt
+                                    )}
+                                  >
+                                    {formatApplicationDate(applicant.submittedAt)}
+                                  </time>
                                 </div>
+                                <p className="mt-1 text-sm font-medium text-app-text-muted">
+                                  {applicant.submissionType === "interest"
+                                    ? "Pedido de visita"
+                                    : "Candidatura completa"}
+                                </p>
+                              </div>
+
+                              <div
+                                className="flex items-center gap-2 sm:justify-end"
+                                onClick={(event) => event.stopPropagation()}
+                              >
                                 <time
-                                  className="shrink-0 rounded-full bg-slate-50 px-2.5 py-1 text-right text-xs font-medium text-slate-500"
+                                  className="hidden shrink-0 rounded-full bg-app-surface px-3 py-1.5 text-xs font-medium text-app-text-subtle shadow-sm ring-1 ring-app-border/70 sm:inline-flex"
                                   dateTime={applicant.submittedAt}
                                   title={formatApplicationFullDate(
                                     applicant.submittedAt
@@ -1236,95 +1268,123 @@ export function DashboardShell({
                                 >
                                   {formatApplicationDate(applicant.submittedAt)}
                                 </time>
+                                <Badge
+                                  variant="outline"
+                                  className={cn(
+                                    "rounded-full border bg-app-surface px-3 py-1.5 text-sm font-medium shadow-sm",
+                                    applicationStatusChipClass[
+                                      applicant.status
+                                    ]
+                                  )}
+                                >
+                                  {applicationStatusShortLabels[applicant.status] ??
+                                    statusLabels[applicant.status]}
+                                </Badge>
+                                <span
+                                  ref={
+                                    openOptionsFor === applicant.id
+                                      ? optionsMenuRef
+                                      : null
+                                  }
+                                  className="relative inline-flex"
+                                >
+                                  <Button
+                                    size="icon"
+                                    variant="outline"
+                                    className="size-10 cursor-pointer rounded-2xl bg-app-surface shadow-sm hover:bg-app-surface-muted"
+                                    aria-label={`Opções para ${applicant.applicantName}`}
+                                    aria-expanded={
+                                      openOptionsFor === applicant.id
+                                    }
+                                    onClick={() =>
+                                      setOpenOptionsFor((current) =>
+                                        current === applicant.id
+                                          ? null
+                                          : applicant.id
+                                      )
+                                    }
+                                  >
+                                    <MoreHorizontal className="size-4" />
+                                  </Button>
+                                  {openOptionsFor === applicant.id ? (
+                                    <motion.div
+                                      initial={{ opacity: 0, y: -4, scale: 0.98 }}
+                                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                                      transition={{
+                                        duration: 0.16,
+                                        ease: "easeOut"
+                                      }}
+                                      className="absolute right-0 top-12 z-20 w-[min(12rem,calc(100vw-2rem))] origin-top-right overflow-hidden rounded-2xl border border-app-border bg-app-surface p-1 shadow-xl shadow-app-shadow/10 max-sm:right-0"
+                                    >
+                                      <Link
+                                        href={getApplicationDetailHref(
+                                          applicant.id,
+                                          selectedProperty?.id
+                                        )}
+                                        className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-app-text-strong transition-colors hover:bg-app-surface-muted"
+                                      >
+                                        <MessageSquareText className="size-4 text-app-text-faint" />
+                                        Ver detalhe
+                                      </Link>
+                                      {applicant.status !== "rejected" &&
+                                      applicant.status !== "accepted" ? (
+                                        <button
+                                          type="button"
+                                          disabled={
+                                            busyAction ===
+                                            `${applicant.id}:rejected`
+                                          }
+                                          onClick={() =>
+                                            rejectApplication(
+                                              applicant.id,
+                                              applicant.applicantName
+                                            )
+                                          }
+                                          className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-state-danger-fg transition-colors hover:bg-state-danger-bg disabled:pointer-events-none disabled:opacity-50"
+                                        >
+                                          <Archive className="size-4" />
+                                          Recusar candidatura
+                                        </button>
+                                      ) : null}
+                                    </motion.div>
+                                  ) : null}
+                                </span>
                               </div>
                             </div>
-                            <div>
-                              <p className="text-sm text-slate-500">
-                                Rendimento
-                              </p>
-                              <p className="font-semibold">
-                                {formatCurrency(applicant.monthlyIncome)}/mês
-                              </p>
-                            </div>
-                            <div
-                              className="flex items-center gap-2 xl:justify-end"
-                              onClick={(event) => event.stopPropagation()}
-                            >
-                              <span
-                                ref={
-                                  openOptionsFor === applicant.id
-                                    ? optionsMenuRef
-                                    : null
-                                }
-                                className="relative inline-flex"
-                              >
-                                <Button
-                                  size="icon"
-                                  variant="outline"
-                                  className="cursor-pointer bg-white"
-                                  aria-label={`Opções para ${applicant.applicantName}`}
-                                  aria-expanded={
-                                    openOptionsFor === applicant.id
-                                  }
-                                  onClick={() =>
-                                    setOpenOptionsFor((current) =>
-                                      current === applicant.id
-                                        ? null
-                                        : applicant.id
-                                    )
-                                  }
-                                >
-                                  <MoreHorizontal className="size-4" />
-                                </Button>
-                                {openOptionsFor === applicant.id ? (
-                                  <motion.div
-                                    initial={{ opacity: 0, y: -4, scale: 0.98 }}
-                                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                                    transition={{
-                                      duration: 0.16,
-                                      ease: "easeOut"
-                                    }}
-                                    className="absolute left-0 top-10 z-20 w-[min(12rem,calc(100vw-2rem))] origin-top-left overflow-hidden rounded-2xl border border-slate-200 bg-white p-1 shadow-xl shadow-slate-900/10 max-sm:left-1/2 max-sm:-translate-x-1/2"
-                                  >
-                                    <Link
-                                      href={getApplicationDetailHref(
-                                        applicant.id,
-                                        selectedProperty?.id
-                                      )}
-                                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
-                                    >
-                                      <MessageSquareText className="size-4 text-slate-400" />
-                                      Ver detalhe
-                                    </Link>
-                                    {applicant.status !== "rejected" &&
-                                    applicant.status !== "accepted" ? (
-                                      <button
-                                        type="button"
-                                        disabled={
-                                          busyAction ===
-                                          `${applicant.id}:rejected`
-                                        }
-                                        onClick={() =>
-                                          rejectApplication(
-                                            applicant.id,
-                                            applicant.applicantName
-                                          )
-                                        }
-                                        className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-red-700 transition-colors hover:bg-red-50 disabled:pointer-events-none disabled:opacity-50"
-                                      >
-                                        <Archive className="size-4" />
-                                        Recusar candidatura
-                                      </button>
-                                    ) : null}
-                                  </motion.div>
-                                ) : null}
-                              </span>
+
+                            <div className="mt-4 grid gap-3 md:grid-cols-3">
+                              <div className="rounded-2xl bg-app-surface px-4 py-3 shadow-sm ring-1 ring-app-border/55">
+                                <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-app-text-subtle">
+                                  Rend.
+                                </p>
+                                <p className="mt-1 text-sm font-medium text-app-text-strong">
+                                  {formatCurrency(applicant.monthlyIncome)}/mês
+                                </p>
+                              </div>
+                              <div className="rounded-2xl bg-app-surface px-4 py-3 shadow-sm ring-1 ring-app-border/55">
+                                <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-app-text-subtle">
+                                  Docs
+                                </p>
+                                <p className="mt-1 text-sm font-medium text-app-text-strong">
+                                  {applicant.documentsStatus === "Sem documentos"
+                                    ? "Sem docs"
+                                    : applicant.documentsStatus}
+                                </p>
+                              </div>
+                              <div className="rounded-2xl bg-app-surface px-4 py-3 shadow-sm ring-1 ring-app-border/55">
+                                <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-app-text-subtle">
+                                  Nota
+                                </p>
+                                <p className="mt-1 line-clamp-1 text-sm font-medium text-app-text-strong">
+                                  {applicant.message || "Sem nota"}
+                                </p>
+                              </div>
                             </div>
                           </article>
                         ))}
                         {totalApplicationPages > 1 ? (
-                          <div className="flex flex-col gap-3 border-t border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
-                            <p className="text-sm text-slate-500">
+                          <div className="flex flex-col gap-3 border-t border-app-border/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+                            <p className="text-sm text-app-text-subtle">
                               Página {applicationsPage} de{" "}
                               {totalApplicationPages} ·{" "}
                               {filteredApplications.length} interessados
@@ -1339,7 +1399,7 @@ export function DashboardShell({
                                     Math.max(1, page - 1)
                                   )
                                 }
-                                className="h-9 cursor-pointer rounded-full bg-white px-3"
+                                className="h-9 cursor-pointer rounded-full bg-app-surface px-3"
                               >
                                 Anterior
                               </Button>
@@ -1354,7 +1414,7 @@ export function DashboardShell({
                                     Math.min(totalApplicationPages, page + 1)
                                   )
                                 }
-                                className="h-9 cursor-pointer rounded-full bg-white px-3"
+                                className="h-9 cursor-pointer rounded-full bg-app-surface px-3"
                               >
                                 Seguinte
                               </Button>
@@ -1364,13 +1424,13 @@ export function DashboardShell({
                       </div>
                     ) : (
                       <div className="grid place-items-center px-5 py-12 text-center">
-                        <div className="grid size-14 place-items-center rounded-2xl bg-slate-100 text-slate-500">
+                        <div className="grid size-14 place-items-center rounded-2xl bg-app-surface-subtle text-app-text-subtle">
                           <Inbox className="size-6" />
                         </div>
                         <h3 className="mt-4 text-lg font-semibold">
                           Nenhum interessado corresponde aos filtros.
                         </h3>
-                        <p className="mt-2 max-w-md text-sm leading-6 text-slate-500">
+                        <p className="mt-2 max-w-md text-sm leading-6 text-app-text-subtle">
                           Experimente limpar a pesquisa ou escolher outro estado
                           para voltar a ver candidatos.
                         </p>
@@ -1384,7 +1444,7 @@ export function DashboardShell({
                       <h3 className="mt-4 text-lg font-semibold">
                         Ainda não há interessados neste imóvel.
                       </h3>
-                      <p className="mt-2 max-w-md text-sm leading-6 text-slate-500">
+                      <p className="mt-2 max-w-md text-sm leading-6 text-app-text-subtle">
                         Assim que a página estiver publicada e partilhada, os
                         pedidos de visita e candidaturas ficam organizados aqui.
                       </p>
@@ -1417,7 +1477,7 @@ function FilterSelect({
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-10 w-full cursor-pointer appearance-none rounded-full border border-slate-200 bg-slate-50 px-4 pr-9 text-sm font-medium text-slate-600 outline-none transition-colors hover:border-primary/40 focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/15"
+        className="h-10 w-full min-w-0 cursor-pointer appearance-none rounded-full border border-app-border bg-app-surface px-4 pr-9 text-sm font-medium text-app-text-muted outline-none transition-colors hover:border-app-border-strong focus-visible:border-primary/70 focus-visible:ring-3 focus-visible:ring-primary/12"
       >
         {options.map(([optionValue, optionLabel]) => (
           <option key={optionValue} value={optionValue}>
@@ -1425,7 +1485,7 @@ function FilterSelect({
           </option>
         ))}
       </select>
-      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-app-text-faint" />
     </label>
   );
 }
@@ -1434,7 +1494,7 @@ function EmptyDashboard() {
   return (
     <motion.section
       variants={dashboardFade}
-      className="overflow-hidden rounded-[2.4rem] border border-white/80 bg-white shadow-xl shadow-slate-900/5"
+      className="overflow-hidden rounded-[2.4rem] border border-app-surface/80 bg-app-surface shadow-xl shadow-app-shadow/5"
     >
       <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[1fr_420px] lg:items-center">
         <div>
@@ -1447,7 +1507,7 @@ function EmptyDashboard() {
           <h2 className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
             Crie a primeira página pública para começar a receber interessados.
           </h2>
-          <p className="mt-4 max-w-xl text-base leading-7 text-slate-600">
+          <p className="mt-4 max-w-xl text-base leading-7 text-app-text-muted">
             Crie uma página clara para o imóvel, partilhe o link com
             interessados e acompanhe pedidos de visita ou candidaturas no mesmo
             painel.
@@ -1464,10 +1524,10 @@ function EmptyDashboard() {
           </Link>
         </div>
 
-        <div className="relative overflow-hidden rounded-[2rem] bg-slate-950 p-4 text-white">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_18%,rgba(242,117,96,0.28),transparent_34%)]" />
-          <div className="relative rounded-[1.5rem] bg-white/10 p-4 backdrop-blur-md">
-            <div className="relative h-52 overflow-hidden rounded-[1.25rem] bg-slate-800">
+        <div className="relative overflow-hidden rounded-[2rem] bg-app-overlay p-4 text-app-inverse">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_18%,rgba(47,111,94,0.028),transparent_34%)]" />
+          <div className="relative rounded-[1.5rem] bg-app-surface/10 p-4 backdrop-blur-md">
+            <div className="relative h-52 overflow-hidden rounded-[1.25rem] bg-app-ink/90">
               <Image
                 src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=86"
                 alt="Casa moderna"
@@ -1478,13 +1538,13 @@ function EmptyDashboard() {
             </div>
             <div className="mt-4 flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs uppercase tracking-wide text-white/52">
+                <p className="text-xs uppercase tracking-wide text-app-inverse/52">
                   Preview pública
                 </p>
                 <h3 className="mt-1 text-xl font-semibold">
                   T2 luminoso em Almada
                 </h3>
-                <p className="mt-1 text-sm text-white/62">
+                <p className="mt-1 text-sm text-app-inverse/62">
                   Página pronta para partilhar
                 </p>
               </div>

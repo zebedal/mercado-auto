@@ -99,7 +99,7 @@ type UploadResult = {
   uploaded?: Array<{ id: string; clientId: string | null; url: string }>
 }
 
-const inputClass = "h-11 rounded-2xl bg-white px-4"
+const inputClass = "h-11 rounded-2xl bg-app-surface px-4"
 
 const previewImage = "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=86"
 const maxImages = 12
@@ -415,25 +415,25 @@ export function NewPropertyForm({ initialImages = [], initialValues, mode = "cre
   }
 
   return (
-    <main className="min-h-screen bg-[#fffdfa] text-foreground">
-      <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/82 backdrop-blur-xl">
+    <main className="min-h-screen bg-app-bg text-foreground">
+      <section className="sticky top-0 z-40 border-b border-app-border bg-app-surface/82 backdrop-blur-xl">
         <div className="mx-auto flex min-h-16 max-w-[1280px] items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-          <Link href={APP_ROUTES.dashboard} className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition-colors hover:text-foreground">
+          <Link href={APP_ROUTES.dashboard} className="inline-flex items-center gap-2 text-sm font-medium text-app-text-muted transition-colors hover:text-foreground">
             <ArrowLeft className="size-4" />
             Voltar ao dashboard
           </Link>
-          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">{userEmail}</span>
+          <span className="rounded-full bg-app-surface-subtle px-3 py-1 text-xs font-medium text-app-text-muted">{userEmail}</span>
         </div>
       </section>
 
       <section className="mx-auto grid max-w-[1280px] gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_430px] lg:px-8 lg:py-10">
-        <form ref={formRef} onSubmit={handleSubmit(onSubmit, scrollToFirstInvalidField)} className="rounded-[2.25rem] border border-slate-200 bg-white p-5 shadow-xl shadow-slate-900/6 sm:p-7">
+        <form ref={formRef} onSubmit={handleSubmit(onSubmit, scrollToFirstInvalidField)} className="rounded-[2.25rem] border border-app-border bg-app-surface p-5 shadow-xl shadow-app-shadow/6 sm:p-7">
           <div className="mb-7">
             <Badge variant="outline" className="mb-4 rounded-full border-primary/20 bg-primary/8 px-3 py-1 text-primary">
               {mode === "edit" ? "Editar imóvel" : "Novo imóvel"}
             </Badge>
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{mode === "edit" ? "Editar imóvel" : "Arrendar imóvel"}</h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-app-text-muted">
               {mode === "edit"
                 ? "Atualize os dados, organize a galeria e confirme como a página pública fica antes de publicar."
                 : "Preencha os dados essenciais, carregue fotografias e publique a página do imóvel num só passo. À direita vê a preview pública a ganhar forma."}
@@ -441,15 +441,15 @@ export function NewPropertyForm({ initialImages = [], initialValues, mode = "cre
           </div>
 
           {planLimitError ? (
-            <div ref={planLimitErrorRef} className="mb-5 rounded-3xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <div ref={planLimitErrorRef} className="mb-5 rounded-3xl border border-state-warning-border bg-state-warning-bg p-4 text-sm text-state-warning-fg">
               <div className="flex gap-3">
-                <AlertCircle className="mt-0.5 size-4 shrink-0 text-amber-600" />
+                <AlertCircle className="mt-0.5 size-4 shrink-0 text-state-warning-fg" />
                 <div>
                   <p className="font-semibold">O seu plano atual não permite publicar mais imóveis.</p>
-                  <p className="mt-1 leading-6 text-amber-800">
+                  <p className="mt-1 leading-6 text-state-warning-fg">
                     {planLimitError.details ?? "Arquive um imóvel ativo ou escolha um plano superior para continuar."}
                   </p>
-                  <Link href={APP_ROUTES.plans} className="mt-3 inline-flex h-10 items-center gap-2 rounded-full bg-foreground px-4 text-sm font-medium text-white transition-colors hover:bg-foreground/90">
+                  <Link href={APP_ROUTES.plans} className="mt-3 inline-flex h-10 items-center gap-2 rounded-full bg-foreground px-4 text-sm font-medium text-app-inverse transition-colors hover:bg-foreground/90">
                     Ver planos
                     <ArrowRight className="size-4" />
                   </Link>
@@ -459,7 +459,7 @@ export function NewPropertyForm({ initialImages = [], initialValues, mode = "cre
           ) : null}
 
           {submitError ? (
-            <div ref={submitErrorRef} className="mb-5 flex gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            <div ref={submitErrorRef} className="mb-5 flex gap-3 rounded-2xl border border-state-danger-border bg-state-danger-bg p-4 text-sm text-state-danger-fg">
               <AlertCircle className="mt-0.5 size-4 shrink-0" />
               <span>{submitError}</span>
             </div>
@@ -472,7 +472,7 @@ export function NewPropertyForm({ initialImages = [], initialValues, mode = "cre
                 <label className="grid gap-1.5 text-sm font-medium md:col-span-2">
                   <RequiredLabel>Título do anúncio</RequiredLabel>
                   <Input className={inputClass} placeholder="Ex: T2 luminoso em Almada" aria-invalid={!!fieldError("title")} {...register("title", { required: "O título é obrigatório." })} />
-                  {fieldError("title") ? <span className="text-xs text-red-600">{fieldError("title")}</span> : null}
+                  {fieldError("title") ? <span className="text-xs text-state-danger-icon">{fieldError("title")}</span> : null}
                 </label>
 
                 <label className="grid gap-1.5 text-sm font-medium">
@@ -482,7 +482,7 @@ export function NewPropertyForm({ initialImages = [], initialValues, mode = "cre
                     name="kind"
                     render={({ field }) => (
                       <Select value={field.value} onValueChange={field.onChange}>
-                        <SelectTrigger className="h-11 w-full cursor-pointer rounded-2xl bg-white px-4 py-0 text-sm">
+                        <SelectTrigger className="h-11 w-full cursor-pointer rounded-2xl bg-app-surface px-4 py-0 text-sm">
                           <span className="min-w-0 flex-1 truncate text-left">{propertyKindLabels[field.value]}</span>
                         </SelectTrigger>
                         <SelectContent
@@ -504,13 +504,13 @@ export function NewPropertyForm({ initialImages = [], initialValues, mode = "cre
                 <label className="grid gap-1.5 text-sm font-medium">
                   <RequiredLabel>Tipologia</RequiredLabel>
                   <Input className={inputClass} placeholder="T2" aria-invalid={!!fieldError("typology")} {...register("typology", { required: "A tipologia é obrigatória." })} />
-                  {fieldError("typology") ? <span className="text-xs text-red-600">{fieldError("typology")}</span> : null}
+                  {fieldError("typology") ? <span className="text-xs text-state-danger-icon">{fieldError("typology")}</span> : null}
                 </label>
 
                 <label className="grid gap-1.5 text-sm font-medium">
                   <RequiredLabel>Renda mensal (€)</RequiredLabel>
                   <Input className={inputClass} type="number" min="1" placeholder="1200" aria-invalid={!!fieldError("rentMonthly")} {...register("rentMonthly", { required: "A renda é obrigatória." })} />
-                  {fieldError("rentMonthly") ? <span className="text-xs text-red-600">{fieldError("rentMonthly")}</span> : null}
+                  {fieldError("rentMonthly") ? <span className="text-xs text-state-danger-icon">{fieldError("rentMonthly")}</span> : null}
                 </label>
 
                 <label className="grid gap-1.5 text-sm font-medium">
@@ -526,7 +526,7 @@ export function NewPropertyForm({ initialImages = [], initialValues, mode = "cre
                 <label className="grid gap-1.5 text-sm font-medium">
                   <RequiredLabel>Localidade</RequiredLabel>
                   <Input className={inputClass} placeholder="Almada" aria-invalid={!!fieldError("locality")} {...register("locality", { required: "A localidade é obrigatória." })} />
-                  {fieldError("locality") ? <span className="text-xs text-red-600">{fieldError("locality")}</span> : null}
+                  {fieldError("locality") ? <span className="text-xs text-state-danger-icon">{fieldError("locality")}</span> : null}
                 </label>
                 <label className="grid gap-1.5 text-sm font-medium">
                   Concelho
@@ -535,7 +535,7 @@ export function NewPropertyForm({ initialImages = [], initialValues, mode = "cre
                 <label className="grid gap-1.5 text-sm font-medium">
                   <RequiredLabel>Distrito</RequiredLabel>
                   <Input className={inputClass} placeholder="Setúbal" aria-invalid={!!fieldError("district")} {...register("district", { required: "O distrito é obrigatório." })} />
-                  {fieldError("district") ? <span className="text-xs text-red-600">{fieldError("district")}</span> : null}
+                  {fieldError("district") ? <span className="text-xs text-state-danger-icon">{fieldError("district")}</span> : null}
                 </label>
                 <label className="grid gap-1.5 text-sm font-medium">
                   Código postal
@@ -548,7 +548,7 @@ export function NewPropertyForm({ initialImages = [], initialValues, mode = "cre
                 <label className="grid gap-1.5 text-sm font-medium">
                   <RequiredLabel>Área (m²)</RequiredLabel>
                   <Input className={inputClass} type="number" min="1" placeholder="85" aria-invalid={!!fieldError("areaSqm")} {...register("areaSqm", { required: "A área é obrigatória." })} />
-                  {fieldError("areaSqm") ? <span className="text-xs text-red-600">{fieldError("areaSqm")}</span> : null}
+                  {fieldError("areaSqm") ? <span className="text-xs text-state-danger-icon">{fieldError("areaSqm")}</span> : null}
                 </label>
                 <label className="grid gap-1.5 text-sm font-medium">
                   Disponível a partir de
@@ -569,14 +569,14 @@ export function NewPropertyForm({ initialImages = [], initialValues, mode = "cre
               <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <h2 className="text-xl font-semibold tracking-tight">Fotografias do imóvel</h2>
-                  <p className="mt-1 text-sm leading-6 text-slate-600">
+                  <p className="mt-1 text-sm leading-6 text-app-text-muted">
                     Arraste para ordenar. A primeira fotografia será usada como capa na página pública.
                   </p>
                 </div>
-                <span className="text-xs font-medium text-slate-500">{images.length}/{maxImages} fotos</span>
+                <span className="text-xs font-medium text-app-text-subtle">{images.length}/{maxImages} fotos</span>
               </div>
 
-              <div className="mt-4 rounded-[1.75rem] border border-dashed border-slate-300 bg-slate-50/80 p-4">
+              <div className="mt-4 rounded-[1.75rem] border border-dashed border-app-border-strong bg-app-surface-muted/80 p-4">
                 <input
                   id={fileInputId}
                   type="file"
@@ -588,16 +588,16 @@ export function NewPropertyForm({ initialImages = [], initialValues, mode = "cre
                     event.target.value = ""
                   }}
                 />
-                <label htmlFor={fileInputId} className="flex cursor-pointer flex-col items-center justify-center rounded-[1.35rem] border border-white bg-white px-4 py-6 text-center shadow-sm transition hover:border-primary/30 hover:bg-primary/5">
+                <label htmlFor={fileInputId} className="flex cursor-pointer flex-col items-center justify-center rounded-[1.35rem] border border-app-surface bg-app-surface px-4 py-6 text-center shadow-sm transition hover:border-primary/30 hover:bg-primary/5">
                   <span className="flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                     <ImagePlus className="size-5" />
                   </span>
-                  <span className="mt-3 text-sm font-semibold text-slate-900">Adicionar fotografias</span>
-                  <span className="mt-1 text-xs leading-5 text-slate-500">JPG, PNG ou WebP até 5MB cada.</span>
+                  <span className="mt-3 text-sm font-semibold text-app-ink">Adicionar fotografias</span>
+                  <span className="mt-1 text-xs leading-5 text-app-text-subtle">JPG, PNG ou WebP até 5MB cada.</span>
                 </label>
 
                 {imageError ? (
-                  <div ref={imageErrorRef} className="mt-3 flex gap-2 rounded-2xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                  <div ref={imageErrorRef} className="mt-3 flex gap-2 rounded-2xl border border-state-danger-border bg-state-danger-bg p-3 text-sm text-state-danger-fg">
                     <AlertCircle className="mt-0.5 size-4 shrink-0" />
                     <span>{imageError}</span>
                   </div>
@@ -614,7 +614,7 @@ export function NewPropertyForm({ initialImages = [], initialValues, mode = "cre
                     </SortableContext>
                   </DndContext>
                 ) : (
-                  <div className="mt-4 rounded-2xl bg-white p-4 text-sm leading-6 text-slate-600">
+                  <div className="mt-4 rounded-2xl bg-app-surface p-4 text-sm leading-6 text-app-text-muted">
                     Ainda não adicionou fotografias. Pode guardar o imóvel sem fotos, mas uma boa capa aumenta muito a confiança de quem se candidata.
                   </div>
                 )}
@@ -631,7 +631,7 @@ export function NewPropertyForm({ initialImages = [], initialValues, mode = "cre
                     name="applicationMode"
                     render={({ field }) => (
                       <Select value={field.value} onValueChange={field.onChange}>
-                        <SelectTrigger className="h-11 w-full cursor-pointer rounded-2xl bg-white px-4 py-0 text-sm">
+                        <SelectTrigger className="h-11 w-full cursor-pointer rounded-2xl bg-app-surface px-4 py-0 text-sm">
                           <span className="min-w-0 flex-1 truncate text-left">{applicationModeSelectLabels[field.value]}</span>
                         </SelectTrigger>
                         <SelectContent
@@ -649,15 +649,15 @@ export function NewPropertyForm({ initialImages = [], initialValues, mode = "cre
                   />
                 </label>
 
-                <div className="rounded-[1.75rem] border border-slate-200 bg-slate-50/70 p-4">
+                <div className="rounded-[1.75rem] border border-app-border bg-app-surface-muted/70 p-4">
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                       <h3 className="text-sm font-semibold text-foreground">Documentos a pedir</h3>
-                      <p className="mt-1 text-sm leading-6 text-slate-600">
+                      <p className="mt-1 text-sm leading-6 text-app-text-muted">
                         Escolha os documentos que quer mostrar na candidatura completa. Pode não pedir documentos nesta fase.
                       </p>
                     </div>
-                    <Badge variant="outline" className="w-fit rounded-full bg-white">
+                    <Badge variant="outline" className="w-fit rounded-full bg-app-surface">
                       {selectedRequiredDocuments.length ? `${selectedRequiredDocuments.length} selecionado${selectedRequiredDocuments.length === 1 ? "" : "s"}` : "Nenhum"}
                     </Badge>
                   </div>
@@ -673,21 +673,21 @@ export function NewPropertyForm({ initialImages = [], initialValues, mode = "cre
                           variant="outline"
                           aria-pressed={isSelected}
                           onClick={() => toggleRequiredDocument(documentField.kind)}
-                          className={`h-auto w-full cursor-pointer items-start justify-between gap-3 whitespace-normal rounded-2xl bg-white px-4 py-3 text-left transition ${
+                          className={`h-auto w-full cursor-pointer items-start justify-between gap-3 whitespace-normal rounded-2xl bg-app-surface px-4 py-3 text-left transition ${
                             isSelected
-                              ? "border-emerald-300 text-foreground hover:border-emerald-400 hover:bg-white"
-                              : "border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-white"
+                              ? "border-state-success-border text-foreground hover:border-state-success-border hover:bg-app-surface"
+                              : "border-app-border text-app-text-muted hover:border-app-border-strong hover:bg-app-surface"
                           }`}
                         >
                           <span className="grid min-w-0 flex-1 gap-1">
                             <span className="break-words font-semibold leading-5">{documentField.label}</span>
-                            <span className="break-words text-xs font-normal leading-5 text-slate-500">{documentField.description}</span>
+                            <span className="break-words text-xs font-normal leading-5 text-app-text-subtle">{documentField.description}</span>
                           </span>
                           <span
                             className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border transition ${
                               isSelected
-                                ? "border-emerald-500 bg-emerald-500 text-white"
-                                : "border-slate-200 bg-slate-50 text-transparent"
+                                ? "border-state-success-icon bg-state-success-icon text-app-inverse"
+                                : "border-app-border bg-app-surface-muted text-transparent"
                             }`}
                             aria-hidden="true"
                           >
@@ -701,17 +701,17 @@ export function NewPropertyForm({ initialImages = [], initialValues, mode = "cre
 
                 <label className="grid gap-1.5 text-sm font-medium">
                   Descrição
-                  <Textarea className="min-h-32 rounded-2xl bg-white px-4 py-3" placeholder="Descreva o imóvel, transportes, exposição solar, condições relevantes..." {...register("description")} />
+                  <Textarea className="min-h-32 rounded-2xl bg-app-surface px-4 py-3" placeholder="Descreva o imóvel, transportes, exposição solar, condições relevantes..." {...register("description")} />
                 </label>
                 <label className="grid gap-1.5 text-sm font-medium">
                   Notas públicas / condições
-                  <Textarea className="min-h-28 rounded-2xl bg-white px-4 py-3" placeholder="Ex: caução, fiador, animais, duração mínima, documentos pedidos..." {...register("publicNotes")} />
+                  <Textarea className="min-h-28 rounded-2xl bg-app-surface px-4 py-3" placeholder="Ex: caução, fiador, animais, duração mínima, documentos pedidos..." {...register("publicNotes")} />
                 </label>
               </div>
             </section>
           </div>
 
-          <div className="mt-8 flex flex-col gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end">
+          <div className="mt-8 flex flex-col gap-3 border-t border-app-border pt-5 sm:flex-row sm:justify-end">
             <Button type="button" variant="outline" className="h-11 cursor-pointer rounded-full bg-transparent px-5" onClick={() => router.push(APP_ROUTES.dashboard)}>
               Cancelar
             </Button>
@@ -737,13 +737,13 @@ function SortableImageCard({ image, index, onRemove }: { image: PropertyImageDra
   }
 
   return (
-    <div ref={setNodeRef} style={style} className={`group relative overflow-hidden rounded-3xl border bg-white shadow-sm transition ${isDragging ? "border-primary shadow-xl shadow-primary/15" : "border-white"}`}>
-      <div className="relative h-36 overflow-hidden bg-slate-100">
+    <div ref={setNodeRef} style={style} className={`group relative overflow-hidden rounded-3xl border bg-app-surface shadow-sm transition ${isDragging ? "border-primary shadow-xl shadow-primary/15" : "border-app-surface"}`}>
+      <div className="relative h-36 overflow-hidden bg-app-surface-subtle">
         <Image src={image.url} alt={image.altText ?? `Fotografia ${index + 1}`} fill sizes="(min-width: 1280px) 260px, (min-width: 640px) 50vw, 100vw" className="object-cover" unoptimized={isBlobUrl(image.url)} />
-        <div className="absolute inset-x-0 top-0 flex items-start justify-between bg-gradient-to-b from-slate-950/60 to-transparent p-2">
+        <div className="absolute inset-x-0 top-0 flex items-start justify-between bg-gradient-to-b from-app-overlay/60 to-transparent p-2">
           <button
             type="button"
-            className="inline-flex cursor-grab items-center gap-1 rounded-full bg-white/92 px-2.5 py-1 text-xs font-medium text-slate-700 shadow-sm backdrop-blur active:cursor-grabbing"
+            className="inline-flex cursor-grab items-center gap-1 rounded-full bg-app-surface/92 px-2.5 py-1 text-xs font-medium text-app-text-strong shadow-sm backdrop-blur active:cursor-grabbing"
             aria-label="Arrastar fotografia"
             {...attributes}
             {...listeners}
@@ -753,7 +753,7 @@ function SortableImageCard({ image, index, onRemove }: { image: PropertyImageDra
           </button>
           <button
             type="button"
-            className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-white/92 text-slate-700 shadow-sm backdrop-blur transition hover:bg-red-50 hover:text-red-600"
+            className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-app-surface/92 text-app-text-strong shadow-sm backdrop-blur transition hover:bg-state-danger-bg hover:text-state-danger-icon"
             aria-label="Remover fotografia"
             onClick={() => onRemove(image.id)}
           >
@@ -767,7 +767,7 @@ function SortableImageCard({ image, index, onRemove }: { image: PropertyImageDra
           </div>
         ) : null}
       </div>
-      <div className="flex items-center justify-between gap-3 px-3 py-2 text-xs text-slate-500">
+      <div className="flex items-center justify-between gap-3 px-3 py-2 text-xs text-app-text-subtle">
         <span>#{index + 1}</span>
         {image.file ? <span>{formatImageSize(image.file.size)}</span> : <span>Guardada</span>}
       </div>
@@ -787,19 +787,19 @@ function PropertyPreview({ imageUrls, values }: { imageUrls: string[]; values: P
 
   return (
     <aside className="lg:sticky lg:top-24 lg:self-start">
-      <div className="overflow-hidden rounded-[2.25rem] border border-white/80 bg-white p-3 shadow-2xl shadow-slate-900/8">
-        <div className="relative overflow-hidden rounded-[1.8rem] bg-slate-950 text-white">
+      <div className="overflow-hidden rounded-[2.25rem] border border-app-surface/80 bg-app-surface p-3 shadow-2xl shadow-app-shadow/8">
+        <div className="relative overflow-hidden rounded-[1.8rem] bg-app-overlay text-app-inverse">
           <div className="relative h-72 overflow-hidden">
             <Image src={coverImage} alt="Preview da página pública do imóvel" fill priority sizes="430px" className="object-cover opacity-90" unoptimized={isBlobUrl(coverImage)} />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/18 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-app-overlay via-app-overlay/18 to-transparent" />
             <div className="absolute left-4 top-4 flex gap-2">
-              <Badge className="rounded-full bg-white/18 text-white backdrop-blur-md hover:bg-white/18">Preview</Badge>
+              <Badge className="rounded-full bg-app-surface/18 text-app-inverse backdrop-blur-md hover:bg-app-surface/18">Preview</Badge>
               <Badge className="rounded-full bg-primary text-primary-foreground hover:bg-primary">{imageUrls.length ? `${imageUrls.length} fotos` : "Sem fotos"}</Badge>
             </div>
             <div className="absolute bottom-5 left-5 right-5">
-              <p className="text-sm font-medium text-white/68">Página pública</p>
+              <p className="text-sm font-medium text-app-inverse/68">Página pública</p>
               <h2 className="mt-1 text-2xl font-semibold leading-tight tracking-tight">{title}</h2>
-              <div className="mt-3 flex items-center gap-2 text-sm text-white/76">
+              <div className="mt-3 flex items-center gap-2 text-sm text-app-inverse/76">
                 <MapPin className="size-4 text-primary" />
                 {locality}, {municipality}
               </div>
@@ -807,12 +807,12 @@ function PropertyPreview({ imageUrls, values }: { imageUrls: string[]; values: P
           </div>
 
           <div className="grid grid-cols-2 gap-2 p-4">
-            <div className="rounded-2xl bg-white/10 p-3">
-              <p className="text-xs text-white/52">Renda</p>
+            <div className="rounded-2xl bg-app-surface/10 p-3">
+              <p className="text-xs text-app-inverse/52">Renda</p>
               <p className="mt-1 font-semibold">{rent}/mês</p>
             </div>
-            <div className="rounded-2xl bg-white/10 p-3">
-              <p className="text-xs text-white/52">Modo</p>
+            <div className="rounded-2xl bg-app-surface/10 p-3">
+              <p className="text-xs text-app-inverse/52">Modo</p>
               <p className="mt-1 font-semibold">{applicationModeCopy(values.applicationMode)}</p>
             </div>
           </div>
@@ -825,19 +825,19 @@ function PropertyPreview({ imageUrls, values }: { imageUrls: string[]; values: P
               { label: "Área", value: area },
               { label: "Quartos", value: bedrooms },
             ].map((item) => (
-              <div key={item.label} className="rounded-2xl bg-slate-50 p-3 text-center">
-                <p className="text-xs text-slate-500">{item.label}</p>
+              <div key={item.label} className="rounded-2xl bg-app-surface-muted p-3 text-center">
+                <p className="text-xs text-app-text-subtle">{item.label}</p>
                 <p className="mt-1 font-semibold">{item.value}</p>
               </div>
             ))}
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-4">
+          <div className="rounded-2xl border border-app-border bg-app-surface p-4">
             <div className="flex items-center gap-2 text-sm font-semibold">
               <Eye className="size-4 text-primary" />
               O que o candidato vê
             </div>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
+            <p className="mt-2 text-sm leading-6 text-app-text-muted">
               {values.description?.trim() || "A descrição que escrever aqui ajuda o candidato a perceber se a casa faz sentido antes de pedir visita ou enviar candidatura."}
             </p>
           </div>
@@ -847,14 +847,14 @@ function PropertyPreview({ imageUrls, values }: { imageUrls: string[]; values: P
               <FileText className="size-4" />
               Documentos e condições
             </div>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
+            <p className="mt-2 text-sm leading-6 text-app-text-muted">
               {values.publicNotes?.trim() || "As condições públicas aparecem na página para preparar melhor os interessados antes de enviarem dados ou documentos."}
             </p>
           </div>
 
-          <div className="flex items-start gap-3 rounded-2xl bg-slate-950 p-4 text-white">
+          <div className="flex items-start gap-3 rounded-2xl bg-app-overlay p-4 text-app-inverse">
             <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
-            <p className="text-sm leading-6 text-white/72">
+            <p className="text-sm leading-6 text-app-inverse/72">
               Ao publicar, a página fica disponível para receber pedidos de visita e candidaturas. Pode editar ou arquivar o imóvel mais tarde no dashboard.
             </p>
           </div>

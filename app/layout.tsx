@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "driver.js/dist/driver.css";
 import "./globals.css";
 import { ScrollToTopOnRouteChange } from "@/components/scroll-to-top-on-route-change";
 
@@ -47,7 +48,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt" className="h-full antialiased">
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <ScrollToTopOnRouteChange />
         {children}
       </body>

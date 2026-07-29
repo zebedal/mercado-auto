@@ -3,38 +3,69 @@
 @import "shadcn/tailwind.css";
 
 :root {
-  --radius: 0.55rem;
-  --background: oklch(0.985 0.004 30);
-  --foreground: oklch(0.19 0.012 260);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.19 0.012 260);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.19 0.012 260);
-  --primary: oklch(0.71 0.18 24);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.955 0.006 260);
-  --secondary-foreground: oklch(0.25 0.012 260);
-  --muted: oklch(0.955 0.006 260);
-  --muted-foreground: oklch(0.49 0.016 260);
-  --accent: oklch(0.94 0.035 24);
-  --accent-foreground: oklch(0.36 0.08 24);
-  --destructive: oklch(0.58 0.23 28);
-  --border: oklch(0.9 0.01 260);
-  --input: oklch(0.9 0.01 260);
-  --ring: oklch(0.71 0.18 24);
-  --chart-1: oklch(0.71 0.18 24);
-  --chart-2: oklch(0.62 0.1 260);
-  --chart-3: oklch(0.72 0.11 70);
-  --chart-4: oklch(0.62 0.12 215);
-  --chart-5: oklch(0.54 0.1 310);
-  --sidebar: oklch(0.985 0.004 30);
-  --sidebar-foreground: oklch(0.19 0.012 260);
-  --sidebar-primary: oklch(0.71 0.18 24);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.955 0.006 260);
-  --sidebar-accent-foreground: oklch(0.25 0.012 260);
-  --sidebar-border: oklch(0.9 0.01 260);
-  --sidebar-ring: oklch(0.71 0.18 24);
+  --radius: 0.6rem;
+  --background: #f6f8f4;
+  --foreground: #1f2523;
+  --card: #ffffff;
+  --card-foreground: #1f2523;
+  --popover: #ffffff;
+  --popover-foreground: #1f2523;
+  --primary: #2f6f5e;
+  --primary-foreground: #ffffff;
+  --secondary: #eef3ed;
+  --secondary-foreground: #29332f;
+  --muted: #eef3ed;
+  --muted-foreground: #65706c;
+  --accent: #dbe9e5;
+  --accent-foreground: #285f51;
+  --destructive: #c24135;
+  --border: #dfe7de;
+  --input: #dfe7de;
+  --ring: #2f6f5e;
+  --chart-1: #2f6f5e;
+  --chart-2: #2f6f5e;
+  --chart-3: #8aa69a;
+  --chart-4: #9bb7ad;
+  --chart-5: #53645e;
+  --sidebar: #f6f8f4;
+  --sidebar-foreground: #1f2523;
+  --sidebar-primary: #2f6f5e;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eef3ed;
+  --sidebar-accent-foreground: #29332f;
+  --sidebar-border: #dfe7de;
+  --sidebar-ring: #2f6f5e;
+
+  /* CasaPronta Calm semantic tokens */
+  --app-bg: var(--background);
+  --app-surface: #ffffff;
+  --app-surface-muted: #eef3ed;
+  --app-surface-subtle: #e2ebe4;
+  --app-border: #dfe7de;
+  --app-border-strong: #c9d7ca;
+  --app-text-strong: #29332f;
+  --app-text-muted: #65706c;
+  --app-text-subtle: #8a938f;
+  --app-text-faint: #a8aea9;
+  --app-ink: #1f2523;
+  --app-inverse: #ffffff;
+  --app-overlay: #1f2523;
+  --app-shadow: #28322e;
+  --state-success-bg: #e7f4ec;
+  --state-success-border: #c4e3d1;
+  --state-success-fg: #2f6f5e;
+  --state-success-icon: #2f8a68;
+  --state-warning-bg: #fff4d8;
+  --state-warning-border: #f0d596;
+  --state-warning-fg: #8a6420;
+  --warm-accent: #b7795f;
+  --warm-accent-soft: #f3dfd4;
+  --warm-accent-border: #e4c2b2;
+  --warm-accent-foreground: #6f3f2e;
+  --state-danger-bg: #fdecea;
+  --state-danger-border: #f2c8c3;
+  --state-danger-fg: #a13b31;
+  --state-danger-icon: #c24135;
 }
 
 @theme inline {
@@ -56,6 +87,36 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  --color-app-bg: var(--app-bg);
+  --color-app-surface: var(--app-surface);
+  --color-app-surface-muted: var(--app-surface-muted);
+  --color-app-surface-subtle: var(--app-surface-subtle);
+  --color-app-border: var(--app-border);
+  --color-app-border-strong: var(--app-border-strong);
+  --color-app-text-strong: var(--app-text-strong);
+  --color-app-text-muted: var(--app-text-muted);
+  --color-app-text-subtle: var(--app-text-subtle);
+  --color-app-text-faint: var(--app-text-faint);
+  --color-app-ink: var(--app-ink);
+  --color-app-inverse: var(--app-inverse);
+  --color-app-overlay: var(--app-overlay);
+  --color-app-shadow: var(--app-shadow);
+  --color-state-success-bg: var(--state-success-bg);
+  --color-state-success-border: var(--state-success-border);
+  --color-state-success-fg: var(--state-success-fg);
+  --color-state-success-icon: var(--state-success-icon);
+  --color-state-warning-bg: var(--state-warning-bg);
+  --color-state-warning-border: var(--state-warning-border);
+  --color-state-warning-fg: var(--state-warning-fg);
+  --color-warm-accent: var(--warm-accent);
+  --color-warm-accent-soft: var(--warm-accent-soft);
+  --color-warm-accent-border: var(--warm-accent-border);
+  --color-warm-accent-foreground: var(--warm-accent-foreground);
+  --color-state-danger-bg: var(--state-danger-bg);
+  --color-state-danger-border: var(--state-danger-border);
+  --color-state-danger-fg: var(--state-danger-fg);
+  --color-state-danger-icon: var(--state-danger-icon);
   --font-sans: Arial, Helvetica, sans-serif;
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --radius-sm: calc(var(--radius) - 4px);
@@ -74,3 +135,53 @@ body {
 }
 button, a { -webkit-tap-highlight-color: transparent; }
 ::selection { background: var(--primary); color: var(--primary-foreground); }
+
+.casapronta-driver-popover {
+  border: 1px solid var(--app-border) !important;
+  border-radius: 1.25rem !important;
+  background: var(--app-surface) !important;
+  color: var(--foreground) !important;
+  box-shadow: 0 24px 70px color-mix(in srgb, var(--app-shadow), transparent 82%) !important;
+}
+
+.casapronta-driver-popover .driver-popover-title {
+  color: var(--app-ink) !important;
+  font-size: 1rem !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.02em !important;
+}
+
+.casapronta-driver-popover .driver-popover-description {
+  color: var(--app-text-muted) !important;
+  font-size: 0.9rem !important;
+  line-height: 1.55 !important;
+}
+
+.casapronta-driver-popover .driver-popover-progress-text {
+  color: var(--app-text-subtle) !important;
+  font-size: 0.75rem !important;
+}
+
+.casapronta-driver-popover .driver-popover-close-btn {
+  color: var(--app-text-muted) !important;
+}
+
+.casapronta-driver-popover .driver-popover-footer button {
+  border-radius: 999px !important;
+  border: 1px solid var(--app-border) !important;
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+  text-shadow: none !important;
+}
+
+.casapronta-driver-popover .driver-popover-prev-btn {
+  background: var(--app-surface) !important;
+  color: var(--app-text-strong) !important;
+}
+
+.casapronta-driver-popover .driver-popover-next-btn {
+  border-color: var(--primary) !important;
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+

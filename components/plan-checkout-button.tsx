@@ -43,7 +43,7 @@ export function PlanCheckoutButton({ children, className, planId }: PlanCheckout
         {isLoading ? <Loader2 className="size-4 animate-spin" /> : null}
         {children}
       </Button>
-      {error ? <p className="text-xs leading-5 text-red-600">{error}</p> : null}
+      {error ? <p className="text-xs leading-5 text-state-danger-icon">{error}</p> : null}
     </div>
   )
 }

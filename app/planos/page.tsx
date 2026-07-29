@@ -76,20 +76,20 @@ const comparison = [
 
 export default function PlansPage() {
   return (
-    <main className="min-h-screen bg-[#fffdfa] text-foreground">
+    <main className="min-h-screen bg-app-bg text-foreground">
       <section className="relative px-4 pb-16 pt-4 sm:px-6 lg:px-8">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_8%,rgba(242,117,96,0.16),transparent_32%),radial-gradient(circle_at_84%_18%,rgba(15,23,42,0.08),transparent_28%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_8%,rgba(47,111,94,0.022),transparent_32%),radial-gradient(circle_at_84%_18%,rgba(15,23,42,0.08),transparent_28%)]" />
         <SiteHeader />
 
         <div className="relative z-10 mx-auto max-w-[1280px] pt-16 text-center lg:pt-22">
-          <Badge variant="outline" className="mb-5 h-8 rounded-full border-primary/20 bg-white/80 px-3 text-primary shadow-sm">
+          <Badge variant="outline" className="mb-5 h-8 rounded-full border-primary/20 bg-app-surface/80 px-3 text-primary shadow-sm">
             <Sparkles className="size-3.5" />
             Registo gratuito
           </Badge>
           <h1 className="mx-auto max-w-4xl text-5xl font-semibold leading-[0.98] tracking-tight sm:text-6xl">
             Planos simples para arrendar sem complicar.
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-slate-600">
+          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-app-text-muted">
             Comece gratuitamente com 1 imóvel publicado. Quando precisar de mais imóveis, mais candidaturas ou uma gestão mais profissional, pode evoluir para um plano pago.
           </p>
         </div>
@@ -102,11 +102,11 @@ export default function PlansPage() {
               key={plan.name}
               className={
                 plan.highlighted
-                  ? "relative overflow-hidden rounded-[2.25rem] border border-primary/40 bg-foreground p-6 text-white shadow-2xl shadow-primary/12"
-                  : "relative overflow-hidden rounded-[2.25rem] border border-slate-200 bg-white p-6 shadow-sm"
+                  ? "relative overflow-hidden rounded-[2.25rem] border border-primary/40 bg-foreground p-6 text-app-inverse shadow-2xl shadow-primary/8"
+                  : "relative overflow-hidden rounded-[2.25rem] border border-app-border bg-app-surface p-6 shadow-sm"
               }
             >
-              {plan.highlighted ? <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_10%,rgba(242,117,96,0.28),transparent_32%)]" /> : null}
+              {plan.highlighted ? <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_10%,rgba(47,111,94,0.028),transparent_32%)]" /> : null}
               <div className="relative z-10">
                 <div className="flex items-start justify-between gap-4">
                   <h2 className="text-2xl font-semibold tracking-tight">{plan.name}</h2>
@@ -114,11 +114,11 @@ export default function PlansPage() {
                     {plan.badge}
                   </span>
                 </div>
-                <p className={plan.highlighted ? "mt-4 text-sm leading-6 text-white/68" : "mt-4 text-sm leading-6 text-slate-600"}>{plan.description}</p>
+                <p className={plan.highlighted ? "mt-4 text-sm leading-6 text-app-inverse/68" : "mt-4 text-sm leading-6 text-app-text-muted"}>{plan.description}</p>
 
                 <div className="mt-7 flex items-end gap-1">
                   <span className="text-5xl font-semibold tracking-tight">{plan.price}</span>
-                  <span className={plan.highlighted ? "pb-1 text-sm text-white/58" : "pb-1 text-sm text-slate-500"}>{plan.cadence}</span>
+                  <span className={plan.highlighted ? "pb-1 text-sm text-app-inverse/58" : "pb-1 text-sm text-app-text-subtle"}>{plan.cadence}</span>
                 </div>
 
                 <ul className="mt-7 space-y-3">
@@ -127,18 +127,18 @@ export default function PlansPage() {
                       <span className={plan.highlighted ? "grid size-5 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground" : "grid size-5 shrink-0 place-items-center rounded-full bg-accent text-primary"}>
                         <Check className="size-3.5" />
                       </span>
-                      <span className={plan.highlighted ? "text-white/78" : "text-slate-700"}>{feature}</span>
+                      <span className={plan.highlighted ? "text-app-inverse/78" : "text-app-text-strong"}>{feature}</span>
                     </li>
                   ))}
                 </ul>
 
                 <div className="mt-8">
                   {plan.id === "free" ? (
-                    <RentPropertyCta className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-white transition-colors hover:bg-foreground/90 aria-disabled:pointer-events-none aria-disabled:opacity-70" />
+                    <RentPropertyCta className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-app-inverse transition-colors hover:bg-foreground/90 aria-disabled:pointer-events-none aria-disabled:opacity-70" />
                   ) : (
                     <PlanCheckoutButton
                       planId={plan.id}
-                      className={plan.highlighted ? "h-11 w-full rounded-full bg-white px-5 text-sm font-medium text-foreground hover:bg-white/90" : "h-11 w-full rounded-full bg-foreground px-5 text-sm font-medium text-white hover:bg-foreground/90"}
+                      className={plan.highlighted ? "h-11 w-full rounded-full bg-app-surface px-5 text-sm font-medium text-foreground hover:bg-app-surface/90" : "h-11 w-full rounded-full bg-foreground px-5 text-sm font-medium text-app-inverse hover:bg-foreground/90"}
                     >
                       {plan.cta}
                     </PlanCheckoutButton>
@@ -151,14 +151,14 @@ export default function PlansPage() {
       </section>
 
       <section className="px-4 pb-16 sm:px-6 sm:pb-24 lg:px-8">
-        <div className="mx-auto max-w-[1280px] overflow-hidden rounded-[2.25rem] border border-slate-200 bg-white shadow-sm">
-          <div className="border-b border-slate-200 p-6 sm:p-8">
+        <div className="mx-auto max-w-[1280px] overflow-hidden rounded-[2.25rem] border border-app-border bg-app-surface shadow-sm">
+          <div className="border-b border-app-border p-6 sm:p-8">
             <h2 className="text-3xl font-semibold tracking-tight">Comparação rápida</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-600">Mantemos poucos planos para a escolha ser óbvia e previsível.</p>
+            <p className="mt-3 text-sm leading-6 text-app-text-muted">Mantemos poucos planos para a escolha ser óbvia e previsível.</p>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="bg-slate-50 text-slate-500">
+              <thead className="bg-app-surface-muted text-app-text-subtle">
                 <tr>
                   <th className="px-6 py-4 font-medium">Funcionalidade</th>
                   <th className="px-6 py-4 font-medium">Gratuito</th>
@@ -166,13 +166,13 @@ export default function PlansPage() {
                   <th className="px-6 py-4 font-medium">Profissional</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody className="divide-y divide-app-border">
                 {comparison.map(([feature, free, essential, professional]) => (
                   <tr key={feature}>
                     <td className="px-6 py-4 font-medium text-foreground">{feature}</td>
-                    <td className="px-6 py-4 text-slate-600">{free}</td>
-                    <td className="px-6 py-4 text-slate-600">{essential}</td>
-                    <td className="px-6 py-4 text-slate-600">{professional}</td>
+                    <td className="px-6 py-4 text-app-text-muted">{free}</td>
+                    <td className="px-6 py-4 text-app-text-muted">{essential}</td>
+                    <td className="px-6 py-4 text-app-text-muted">{professional}</td>
                   </tr>
                 ))}
               </tbody>
@@ -188,10 +188,10 @@ export default function PlansPage() {
             ["Os preços são finais?", "São a proposta inicial para MVP. Antes de produção podemos ajustar limites, nomes e valores."],
             ["O que acontece ao atingir o limite?", "A ideia é manter os imóveis ativos e sugerir upgrade apenas quando quiser publicar mais imóveis do que o plano permite."],
           ].map(([question, answer]) => (
-            <article key={question} className="rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm">
+            <article key={question} className="rounded-[2rem] border border-app-border bg-app-surface p-5 shadow-sm">
               <HelpCircle className="size-5 text-primary" />
               <h3 className="mt-5 text-lg font-semibold tracking-tight">{question}</h3>
-              <p className="mt-3 text-sm leading-6 text-slate-600">{answer}</p>
+              <p className="mt-3 text-sm leading-6 text-app-text-muted">{answer}</p>
             </article>
           ))}
         </div>

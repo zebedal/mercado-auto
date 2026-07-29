@@ -11,12 +11,13 @@ const icons = {
 }
 
 type CopyableInfoItemProps = {
+  dataTour?: string
   kind: keyof typeof icons
   label: string
   value: string
 }
 
-export function CopyableInfoItem({ kind, label, value }: CopyableInfoItemProps) {
+export function CopyableInfoItem({ dataTour, kind, label, value }: CopyableInfoItemProps) {
   const [copied, setCopied] = useState(false)
   const Icon = icons[kind]
   const canCopy = value !== "—"
@@ -30,8 +31,8 @@ export function CopyableInfoItem({ kind, label, value }: CopyableInfoItemProps) 
   }
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-4">
-      <div className="flex items-center gap-2 text-sm text-slate-500">
+    <div data-tour={dataTour} className="rounded-3xl border border-app-border bg-app-surface p-4">
+      <div className="flex items-center gap-2 text-sm text-app-text-subtle">
         <Icon className="size-4 text-primary" />
         {label}
       </div>
@@ -44,9 +45,9 @@ export function CopyableInfoItem({ kind, label, value }: CopyableInfoItemProps) 
             size="icon"
             onClick={copyValue}
             aria-label={copied ? `${label} copiado` : `Copiar ${label.toLowerCase()}`}
-            className="size-8 shrink-0 cursor-pointer rounded-full text-slate-500 hover:bg-slate-100 hover:text-foreground"
+            className="size-8 shrink-0 cursor-pointer rounded-full text-app-text-subtle hover:bg-app-surface-subtle hover:text-foreground"
           >
-            {copied ? <Check className="size-4 text-emerald-600" /> : <Copy className="size-4" />}
+            {copied ? <Check className="size-4 text-state-success-icon" /> : <Copy className="size-4" />}
           </Button>
         ) : null}
       </div>

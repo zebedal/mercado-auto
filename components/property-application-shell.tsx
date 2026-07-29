@@ -127,7 +127,7 @@ function FieldError({ message }: { message?: string }) {
   if (!message) return null;
 
   return (
-    <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-600">
+    <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-state-danger-icon">
       <AlertCircle className="size-3.5" />
       {message}
     </p>
@@ -142,7 +142,7 @@ function FieldLabel({
   required?: boolean;
 }) {
   return (
-    <span className="mb-1.5 block text-sm font-medium text-slate-700">
+    <span className="mb-1.5 block text-sm font-medium text-app-text-strong">
       {children} {required && <RequiredMark />}
     </span>
   );
@@ -333,13 +333,13 @@ export function PropertyApplicationShell({
   }
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#fbfaf8] text-foreground">
+    <main className="min-h-screen overflow-hidden bg-app-bg text-foreground">
       {toast && (
         <motion.div
           initial={{ opacity: 0, y: -16, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -12, scale: 0.98 }}
-          className="fixed right-4 top-4 z-[60] w-[calc(100%-2rem)] max-w-sm rounded-3xl border border-white/70 bg-white/92 p-4 text-sm shadow-2xl shadow-slate-900/14 backdrop-blur-2xl sm:right-6 sm:top-6"
+          className="fixed right-4 top-4 z-[60] w-[calc(100%-2rem)] max-w-sm rounded-3xl border border-app-surface/70 bg-app-surface/92 p-4 text-sm shadow-2xl shadow-app-shadow/14 backdrop-blur-2xl sm:right-6 sm:top-6"
           role="status"
           aria-live="polite"
         >
@@ -348,8 +348,8 @@ export function PropertyApplicationShell({
               className={cn(
                 "grid size-9 shrink-0 place-items-center rounded-full",
                 toast.type === "success"
-                  ? "bg-emerald-50 text-emerald-600"
-                  : "bg-red-50 text-red-600"
+                  ? "bg-state-success-bg text-state-success-icon"
+                  : "bg-state-danger-bg text-state-danger-icon"
               )}
             >
               {toast.type === "success" ? (
@@ -360,7 +360,7 @@ export function PropertyApplicationShell({
             </span>
             <div>
               <p className="font-semibold text-foreground">{toast.title}</p>
-              <p className="mt-1 leading-5 text-slate-600">
+              <p className="mt-1 leading-5 text-app-text-muted">
                 {toast.description}
               </p>
             </div>
@@ -368,19 +368,19 @@ export function PropertyApplicationShell({
         </motion.div>
       )}
       <section className="relative min-h-screen px-4 pb-10 pt-4 sm:px-6 lg:px-8">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(242,117,96,0.18),transparent_34%),radial-gradient(circle_at_78%_12%,rgba(15,23,42,0.12),transparent_28%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(47,111,94,0.026),transparent_34%),radial-gradient(circle_at_78%_12%,rgba(15,23,42,0.12),transparent_28%)]" />
         <motion.header
           initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: smoothEase }}
-          className="relative z-10 mx-auto flex h-16 max-w-[1280px] items-center justify-between rounded-full border border-white/70 bg-white/75 px-3 shadow-sm shadow-slate-900/5 backdrop-blur-2xl sm:px-5"
+          className="relative z-10 mx-auto flex h-16 max-w-[1280px] items-center justify-between rounded-full border border-app-surface/70 bg-app-surface/75 px-3 shadow-sm shadow-app-shadow/5 backdrop-blur-2xl sm:px-5"
         >
           <Link
             href={APP_ROUTES.home}
             className="flex items-center gap-2.5"
             aria-label="CasaPronta, início"
           >
-            <span className="grid size-9 place-items-center rounded-full bg-foreground text-white">
+            <span className="grid size-9 place-items-center rounded-full bg-foreground text-app-inverse">
               <KeyRound className="size-5" />
             </span>
             <span className="text-lg font-semibold tracking-tight">
@@ -388,7 +388,7 @@ export function PropertyApplicationShell({
             </span>
           </Link>
 
-          <div className="hidden items-center gap-2 text-sm text-slate-600 md:flex">
+          <div className="hidden items-center gap-2 text-sm text-app-text-muted md:flex">
             <ShieldCheck className="size-4 text-primary" />
             Dados enviados diretamente ao proprietário
           </div>
@@ -396,7 +396,7 @@ export function PropertyApplicationShell({
           <div className="flex items-center gap-2">
             <Link
               href={APP_ROUTES.home}
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white/70 px-4 text-sm font-medium text-foreground transition-colors hover:bg-white"
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-app-border bg-app-surface/70 px-4 text-sm font-medium text-foreground transition-colors hover:bg-app-surface"
             >
               <ArrowLeft className="size-4" />
               Voltar
@@ -417,7 +417,7 @@ export function PropertyApplicationShell({
             >
               <Badge
                 variant="outline"
-                className="h-7 rounded-full border-primary/20 bg-white/75 px-3 text-primary shadow-sm"
+                className="h-7 rounded-full border-primary/20 bg-app-surface/75 px-3 text-primary shadow-sm"
               >
                 <Sparkles className="size-3.5" />
                 Imóvel publicado
@@ -433,13 +433,13 @@ export function PropertyApplicationShell({
 
             <motion.div
               variants={fadeUp}
-              className="mt-5 flex flex-wrap items-center gap-3 text-sm text-slate-600"
+              className="mt-5 flex flex-wrap items-center gap-3 text-sm text-app-text-muted"
             >
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/75 px-3 py-1.5 shadow-sm">
+              <span className="inline-flex items-center gap-2 rounded-full bg-app-surface/75 px-3 py-1.5 shadow-sm">
                 <MapPin className="size-4 text-primary" />
                 {property.locality}, {property.municipality}
               </span>
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/75 px-3 py-1.5 shadow-sm">
+              <span className="inline-flex items-center gap-2 rounded-full bg-app-surface/75 px-3 py-1.5 shadow-sm">
                 <CalendarClock className="size-4 text-primary" />
                 Disponível a {formatDate(property.availableFrom)}
               </span>
@@ -447,7 +447,7 @@ export function PropertyApplicationShell({
 
             <motion.div
               variants={fadeUp}
-              className="mt-8 overflow-hidden rounded-[2rem] border border-white/70 bg-white p-2 shadow-2xl shadow-slate-900/10"
+              className="mt-8 overflow-hidden rounded-[2rem] border border-app-surface/70 bg-app-surface p-2 shadow-2xl shadow-app-shadow/10"
             >
               <div
                 className={cn(
@@ -458,7 +458,7 @@ export function PropertyApplicationShell({
                 <button
                   type="button"
                   onClick={() => setIsGalleryOpen(true)}
-                  className="group relative min-h-[430px] cursor-pointer overflow-hidden rounded-[1.6rem] bg-slate-900 text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary/30"
+                  className="group relative min-h-[430px] cursor-pointer overflow-hidden rounded-[1.6rem] bg-app-ink text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary/30"
                 >
                   <Image
                     src={selectedImage}
@@ -468,20 +468,20 @@ export function PropertyApplicationShell({
                     sizes="(max-width: 1024px) 100vw, 820px"
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/10 to-transparent" />
-                  <div className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full bg-white/16 px-3 py-1.5 text-sm font-medium text-white backdrop-blur-xl">
+                  <div className="absolute inset-0 bg-gradient-to-t from-app-overlay/70 via-app-overlay/10 to-transparent" />
+                  <div className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full bg-app-surface/16 px-3 py-1.5 text-sm font-medium text-app-inverse backdrop-blur-xl">
                     <Camera className="size-4" />
                     {selectedImageIndex + 1} / {property.imageUrls.length}
                   </div>
-                  <div className="absolute right-5 top-5 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-foreground shadow-sm transition-transform group-hover:-translate-y-0.5">
+                  <div className="absolute right-5 top-5 inline-flex items-center gap-2 rounded-full bg-app-surface px-3 py-1.5 text-sm font-medium text-foreground shadow-sm transition-transform group-hover:-translate-y-0.5">
                     <Images className="size-4 text-primary" />
                     Ver galeria
                   </div>
-                  <div className="absolute bottom-5 left-5 max-w-md rounded-2xl border border-white/15 bg-slate-950/32 px-4 py-3 text-white backdrop-blur-xl">
+                  <div className="absolute bottom-5 left-5 max-w-md rounded-2xl border border-app-surface/15 bg-app-overlay/32 px-4 py-3 text-app-inverse backdrop-blur-xl">
                     <p className="text-sm font-medium">
                       {property.locality}, {property.municipality}
                     </p>
-                    <p className="mt-1 text-xs text-white/68">
+                    <p className="mt-1 text-xs text-app-inverse/68">
                       Clique para ver todas as fotografias do imóvel.
                     </p>
                   </div>
@@ -502,7 +502,7 @@ export function PropertyApplicationShell({
                           setSelectedImageIndex(index);
                         }}
                         className={cn(
-                          "group relative min-h-24 cursor-pointer overflow-hidden rounded-2xl bg-slate-100 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary/30 lg:min-h-0",
+                          "group relative min-h-24 cursor-pointer overflow-hidden rounded-2xl bg-app-surface-subtle focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary/30 lg:min-h-0",
                           selectedImageIndex === index
                             ? "ring-2 ring-primary ring-offset-2 ring-offset-white"
                             : "hover:ring-2 hover:ring-primary/35 hover:ring-offset-2 hover:ring-offset-white"
@@ -516,7 +516,7 @@ export function PropertyApplicationShell({
                           className="object-cover transition-transform duration-500 group-hover:scale-105"
                         />
                         {index === 3 && property.imageUrls.length > 4 && (
-                          <span className="absolute inset-0 grid place-items-center bg-slate-950/58 text-sm font-semibold text-white backdrop-blur-[1px]">
+                          <span className="absolute inset-0 grid place-items-center bg-app-overlay/58 text-sm font-semibold text-app-inverse backdrop-blur-[1px]">
                             +{property.imageUrls.length - 4} fotos
                           </span>
                         )}
@@ -543,13 +543,13 @@ export function PropertyApplicationShell({
                     key={String(label)}
                     variants={fadeUp}
                     whileHover={{ y: -4 }}
-                    className="rounded-3xl border border-slate-200 bg-white/78 p-5 shadow-sm backdrop-blur-xl"
+                    className="rounded-3xl border border-app-border bg-app-surface/78 p-5 shadow-sm backdrop-blur-xl"
                   >
                     <DetailIcon className="mb-7 size-5 text-primary" />
                     <p className="text-3xl font-semibold tracking-tight text-foreground">
                       {String(value)}
                     </p>
-                    <h2 className="mt-1 text-sm font-medium text-slate-500">
+                    <h2 className="mt-1 text-sm font-medium text-app-text-subtle">
                       {String(label)}
                     </h2>
                   </motion.div>
@@ -559,7 +559,7 @@ export function PropertyApplicationShell({
 
             <motion.section
               variants={fadeUp}
-              className="mt-8 rounded-[2rem] border border-slate-200 bg-white/80 p-6 shadow-sm backdrop-blur-xl sm:p-8"
+              className="mt-8 rounded-[2rem] border border-app-border bg-app-surface/80 p-6 shadow-sm backdrop-blur-xl sm:p-8"
             >
               <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
                 <div>
@@ -579,27 +579,27 @@ export function PropertyApplicationShell({
                   </p>
                 </div>
               </div>
-              <p className="mt-4 max-w-3xl text-base leading-8 text-slate-600">
+              <p className="mt-4 max-w-3xl text-base leading-8 text-app-text-muted">
                 {property.description}
               </p>
               <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                <div className="rounded-2xl bg-slate-50 p-4">
+                <div className="rounded-2xl bg-app-surface-muted p-4">
                   <p className="text-2xl font-semibold">
                     {formatCurrency(property.rentMonthly)}
                   </p>
-                  <p className="text-sm text-slate-500">renda mensal</p>
+                  <p className="text-sm text-app-text-subtle">renda mensal</p>
                 </div>
-                <div className="rounded-2xl bg-slate-50 p-4">
+                <div className="rounded-2xl bg-app-surface-muted p-4">
                   <p className="text-2xl font-semibold">
                     {property.depositMonths}
                   </p>
-                  <p className="text-sm text-slate-500">meses de caução</p>
+                  <p className="text-sm text-app-text-subtle">meses de caução</p>
                 </div>
-                <div className="rounded-2xl bg-slate-50 p-4">
+                <div className="rounded-2xl bg-app-surface-muted p-4">
                   <p className="text-2xl font-semibold">
                     {formatDate(property.availableFrom)}
                   </p>
-                  <p className="text-sm text-slate-500">disponibilidade</p>
+                  <p className="text-sm text-app-text-subtle">disponibilidade</p>
                 </div>
               </div>
             </motion.section>
@@ -611,12 +611,12 @@ export function PropertyApplicationShell({
             transition={{ delay: 0.18, duration: 0.62, ease: smoothEase }}
             className="lg:sticky lg:top-6"
           >
-            <Card className="rounded-4xl border-white/70 bg-white/86 p-2 shadow-2xl shadow-slate-900/12 backdrop-blur-2xl">
+            <Card className="rounded-4xl border-app-surface/70 bg-app-surface/86 p-2 shadow-2xl shadow-app-shadow/12 backdrop-blur-2xl">
               <CardContent className="p-0">
-                <div className="rounded-[1.6rem] bg-foreground p-5 text-white">
+                <div className="rounded-[1.6rem] bg-foreground p-5 text-app-inverse">
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <p className="text-sm text-white/60">Renda mensal</p>
+                      <p className="text-sm text-app-inverse/60">Renda mensal</p>
                       <p className="mt-1 text-4xl font-semibold tracking-tight">
                         {formatCurrency(property.rentMonthly)}
                       </p>
@@ -625,11 +625,11 @@ export function PropertyApplicationShell({
                       Novo
                     </Badge>
                   </div>
-                  <div className="mt-5 grid grid-cols-2 gap-2 text-sm text-white/72">
-                    <span className="rounded-2xl bg-white/10 px-3 py-2">
+                  <div className="mt-5 grid grid-cols-2 gap-2 text-sm text-app-inverse/72">
+                    <span className="rounded-2xl bg-app-surface/10 px-3 py-2">
                       {property.typology}
                     </span>
-                    <span className="rounded-2xl bg-white/10 px-3 py-2">
+                    <span className="rounded-2xl bg-app-surface/10 px-3 py-2">
                       {property.areaSqm} m²
                     </span>
                   </div>
@@ -652,7 +652,7 @@ export function PropertyApplicationShell({
                             "group w-full cursor-pointer rounded-2xl border p-4 text-left transition-all focus-visible:border-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary/20",
                             isSelected
                               ? "border-primary bg-accent shadow-sm shadow-primary/10"
-                              : "border-slate-200 bg-white hover:border-primary/60 hover:bg-accent/45 hover:shadow-md hover:shadow-slate-900/6"
+                              : "border-app-border bg-app-surface hover:border-primary/60 hover:bg-accent/45 hover:shadow-md hover:shadow-app-shadow/6"
                           )}
                         >
                           <div className="flex items-start justify-between gap-3">
@@ -669,7 +669,7 @@ export function PropertyApplicationShell({
                                 "grid size-8 shrink-0 place-items-center rounded-full transition-all",
                                 isSelected
                                   ? "bg-primary text-primary-foreground"
-                                  : "bg-slate-100 text-slate-400 group-hover:bg-primary group-hover:text-primary-foreground"
+                                  : "bg-app-surface-subtle text-app-text-faint group-hover:bg-primary group-hover:text-primary-foreground"
                               )}
                             >
                               {isSelected ? (
@@ -679,7 +679,7 @@ export function PropertyApplicationShell({
                               )}
                             </span>
                           </div>
-                          <p className="mt-2 text-sm leading-6 text-slate-600">
+                          <p className="mt-2 text-sm leading-6 text-app-text-muted">
                             {flowCopy[type].text}
                           </p>
                           <div className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary">
@@ -697,22 +697,22 @@ export function PropertyApplicationShell({
                     <motion.div
                       initial={{ opacity: 0, scale: 0.97 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      className="rounded-3xl border border-slate-200 bg-slate-50 p-5"
+                      className="rounded-3xl border border-app-border bg-app-surface-muted p-5"
                     >
-                      <span className="grid size-10 place-items-center rounded-full bg-slate-900 text-white">
+                      <span className="grid size-10 place-items-center rounded-full bg-app-ink text-app-inverse">
                         <ShieldCheck className="size-5" />
                       </span>
                       <h3 className="mt-4 text-xl font-semibold">
                         Pré-visualização do proprietário.
                       </h3>
-                      <p className="mt-2 text-sm leading-6 text-slate-600">
+                      <p className="mt-2 text-sm leading-6 text-app-text-muted">
                         Este imóvel pertence à sua conta. Pode ver a página
                         pública como os interessados a vêem, mas não pode enviar
                         pedido de visita nem candidatura.
                       </p>
                       <Link
                         href={APP_ROUTES.dashboard}
-                        className="mt-5 inline-flex h-10 items-center justify-center rounded-full bg-foreground px-4 text-sm font-medium text-white transition-colors hover:bg-foreground/90"
+                        className="mt-5 inline-flex h-10 items-center justify-center rounded-full bg-foreground px-4 text-sm font-medium text-app-inverse transition-colors hover:bg-foreground/90"
                       >
                         Voltar ao dashboard
                       </Link>
@@ -721,15 +721,15 @@ export function PropertyApplicationShell({
                     <motion.div
                       initial={{ opacity: 0, scale: 0.97 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      className="rounded-3xl border border-emerald-200 bg-emerald-50 p-5"
+                      className="rounded-3xl border border-state-success-border bg-state-success-bg p-5"
                     >
-                      <span className="grid size-10 place-items-center rounded-full bg-emerald-600 text-white">
+                      <span className="grid size-10 place-items-center rounded-full bg-state-success-icon text-app-inverse">
                         <Check className="size-5" />
                       </span>
                       <h3 className="mt-4 text-xl font-semibold">
                         {submittedType === "interest" ? "Pedido recebido." : "Candidatura recebida."}
                       </h3>
-                      <p className="mt-2 text-sm leading-6 text-slate-600">
+                      <p className="mt-2 text-sm leading-6 text-app-text-muted">
                         {submittedType === "interest"
                           ? "O seu pedido de visita ficou registado. Se quiser avançar já, pode completar a candidatura com os dados e documentos pedidos."
                           : "A sua candidatura ficou registada com sucesso. O proprietário pode agora analisar a informação e responder com próximos passos."}
@@ -742,7 +742,7 @@ export function PropertyApplicationShell({
                             setSubmittedType(null);
                             setSubmitError(null);
                           }}
-                          className="mt-5 h-10 cursor-pointer rounded-full bg-foreground px-4 text-white hover:bg-foreground/90"
+                          className="mt-5 h-10 cursor-pointer rounded-full bg-foreground px-4 text-app-inverse hover:bg-foreground/90"
                         >
                           Completar candidatura
                           <ArrowRight className="size-4" />
@@ -755,7 +755,7 @@ export function PropertyApplicationShell({
                       onSubmit={handleSubmit(onSubmit)}
                       className="space-y-3"
                     >
-                      <div className="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-600">
+                      <div className="rounded-2xl border border-app-border bg-app-surface-muted px-3 py-2 text-xs leading-5 text-app-text-muted">
                         Os campos marcados com <RequiredMark /> são
                         obrigatórios.
                       </div>
@@ -771,7 +771,7 @@ export function PropertyApplicationShell({
                               : undefined
                           }
                           autoComplete="name"
-                          className="h-11 rounded-2xl bg-white"
+                          className="h-11 rounded-2xl bg-app-surface"
                           placeholder="Ex: Mariana Costa"
                           {...register("applicantFullName", {
                             required: "Indique o seu nome completo.",
@@ -801,7 +801,7 @@ export function PropertyApplicationShell({
                                 : undefined
                             }
                             autoComplete="email"
-                            className="h-11 rounded-2xl bg-white"
+                            className="h-11 rounded-2xl bg-app-surface"
                             placeholder="nome@email.pt"
                             type="email"
                             {...register("applicantEmail", {
@@ -830,7 +830,7 @@ export function PropertyApplicationShell({
                                 : undefined
                             }
                             autoComplete="tel"
-                            className="h-11 rounded-2xl bg-white"
+                            className="h-11 rounded-2xl bg-app-surface"
                             placeholder="Ex: 912 345 678"
                             {...register("applicantPhone", {
                               pattern: {
@@ -862,7 +862,7 @@ export function PropertyApplicationShell({
                               ? "householdSummary-error"
                               : undefined
                           }
-                          className="h-11 rounded-2xl bg-white"
+                          className="h-11 rounded-2xl bg-app-surface"
                           placeholder="Ex: casal sem filhos"
                           {...register("householdSummary", {
                             validate: (value) =>
@@ -896,7 +896,7 @@ export function PropertyApplicationShell({
                                   ? "monthlyIncome-error"
                                   : undefined
                               }
-                              className="h-11 rounded-2xl bg-white"
+                              className="h-11 rounded-2xl bg-app-surface"
                               inputMode="numeric"
                               placeholder="Ex: 2650"
                               type="number"
@@ -935,7 +935,7 @@ export function PropertyApplicationShell({
                                   ? "employmentStatus-error"
                                   : undefined
                               }
-                              className="h-11 rounded-2xl bg-white"
+                              className="h-11 rounded-2xl bg-app-surface"
                               placeholder="Ex: contrato sem termo"
                               {...register("employmentStatus", {
                                 validate: (value) =>
@@ -951,7 +951,7 @@ export function PropertyApplicationShell({
                             </span>
                           </label>
 
-                          <label className="block rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600">
+                          <label className="block rounded-2xl border border-app-border bg-app-surface px-3 py-2 text-sm text-app-text-muted">
                             <FieldLabel>Tem fiador?</FieldLabel>
                             <select
                               className="w-full bg-transparent text-foreground outline-none"
@@ -963,7 +963,7 @@ export function PropertyApplicationShell({
                           </label>
 
                           {requestedDocumentFields.length ? (
-                            <div className="rounded-3xl border border-slate-200 bg-white p-4">
+                            <div className="rounded-3xl border border-app-border bg-app-surface p-4">
                               <div className="flex items-start gap-3">
                                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-primary">
                                   <FileText className="size-4" />
@@ -972,7 +972,7 @@ export function PropertyApplicationShell({
                                   <h3 className="font-semibold text-foreground">
                                     Documentos da candidatura
                                   </h3>
-                                  <p className="mt-1 text-xs leading-5 text-slate-500">
+                                  <p className="mt-1 text-xs leading-5 text-app-text-subtle">
                                     O proprietário pediu estes documentos. Pode
                                     anexar PDF, JPG ou PNG até 5 MB por
                                     documento.
@@ -986,10 +986,10 @@ export function PropertyApplicationShell({
                                     <label
                                       key={documentField.kind}
                                       className={cn(
-                                        "block cursor-pointer rounded-2xl border border-dashed bg-slate-50/70 p-3 transition-colors hover:border-primary/60 hover:bg-accent/40",
+                                        "block cursor-pointer rounded-2xl border border-dashed bg-app-surface-muted/70 p-3 transition-colors hover:border-primary/60 hover:bg-accent/40",
                                         documentErrors[documentField.kind]
-                                          ? "border-red-300 bg-red-50"
-                                          : "border-slate-300"
+                                          ? "border-state-danger-border bg-state-danger-bg"
+                                          : "border-app-border-strong"
                                       )}
                                     >
                                       <span className="flex items-start justify-between gap-3">
@@ -997,11 +997,11 @@ export function PropertyApplicationShell({
                                           <span className="block text-sm font-medium text-foreground">
                                             {documentField.label}
                                           </span>
-                                          <span className="mt-0.5 block text-xs leading-5 text-slate-500">
+                                          <span className="mt-0.5 block text-xs leading-5 text-app-text-subtle">
                                             {documentField.description}
                                           </span>
                                         </span>
-                                        <span className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-primary shadow-sm">
+                                        <span className="rounded-full bg-app-surface px-2.5 py-1 text-xs font-medium text-primary shadow-sm">
                                           {documentFiles[documentField.kind]
                                             ?.name
                                             ? "Alterar"
@@ -1021,7 +1021,7 @@ export function PropertyApplicationShell({
                                       />
                                       {documentFiles[documentField.kind]
                                         ?.name && (
-                                        <span className="mt-2 block truncate text-xs font-medium text-slate-600">
+                                        <span className="mt-2 block truncate text-xs font-medium text-app-text-muted">
                                           {
                                             documentFiles[documentField.kind]
                                               ?.name
@@ -1057,7 +1057,7 @@ export function PropertyApplicationShell({
                               ? "desiredMoveInDate-error"
                               : undefined
                           }
-                          className="h-11 rounded-2xl bg-white"
+                          className="h-11 rounded-2xl bg-app-surface"
                           type="date"
                           {...register("desiredMoveInDate", {
                             validate: (value) =>
@@ -1077,14 +1077,14 @@ export function PropertyApplicationShell({
                         <FieldLabel>Mensagem ao proprietário</FieldLabel>
                         <Textarea
                           id="message"
-                          className="rounded-2xl bg-white"
+                          className="rounded-2xl bg-app-surface"
                           placeholder="Pode indicar disponibilidade para visita ou outros detalhes relevantes."
                           {...register("message")}
                         />
                       </label>
 
                       {submitError && (
-                        <p className="flex gap-2 rounded-2xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                        <p className="flex gap-2 rounded-2xl border border-state-danger-border bg-state-danger-bg px-3 py-2 text-sm text-state-danger-fg">
                           <AlertCircle className="mt-0.5 size-4 shrink-0" />
                           {submitError}
                         </p>
@@ -1103,7 +1103,7 @@ export function PropertyApplicationShell({
                         {!isSubmitting && <ArrowRight className="size-4" />}
                       </Button>
 
-                      <p className="flex gap-2 text-xs leading-5 text-slate-500">
+                      <p className="flex gap-2 text-xs leading-5 text-app-text-subtle">
                         <LockKeyhole className="mt-0.5 size-3.5 shrink-0 text-primary" />
                         {property.publicNotes}
                       </p>
@@ -1113,7 +1113,7 @@ export function PropertyApplicationShell({
               </CardContent>
             </Card>
 
-            <div className="mt-4 rounded-3xl border border-slate-200 bg-white/76 p-4 text-sm text-slate-600 shadow-sm backdrop-blur-xl">
+            <div className="mt-4 rounded-3xl border border-app-border bg-app-surface/76 p-4 text-sm text-app-text-muted shadow-sm backdrop-blur-xl">
               <div className="flex items-center gap-2 font-medium text-foreground">
                 <ShieldCheck className="size-4 text-primary" />
                 Como funciona
@@ -1126,10 +1126,10 @@ export function PropertyApplicationShell({
                 ].map((step) => (
                   <div
                     key={step}
-                    className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 px-3 py-2"
+                    className="flex items-center justify-between gap-3 rounded-2xl bg-app-surface-muted px-3 py-2"
                   >
                     <span>{step}</span>
-                    <ChevronRight className="size-4 text-slate-400" />
+                    <ChevronRight className="size-4 text-app-text-faint" />
                   </div>
                 ))}
               </div>
@@ -1140,7 +1140,7 @@ export function PropertyApplicationShell({
 
       {isGalleryOpen && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/92 p-4 text-white backdrop-blur-xl sm:p-6"
+          className="fixed inset-0 z-50 bg-app-overlay/92 p-4 text-app-inverse backdrop-blur-xl sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-label={`Galeria de imagens de ${property.title}`}
@@ -1148,7 +1148,7 @@ export function PropertyApplicationShell({
           <div className="mx-auto flex h-full max-w-[1280px] flex-col">
             <div className="flex items-center justify-between gap-4 pb-4">
               <div>
-                <p className="text-sm text-white/55">{property.title}</p>
+                <p className="text-sm text-app-inverse/55">{property.title}</p>
                 <h2 className="text-xl font-semibold">
                   Fotografia {selectedImageIndex + 1} de{" "}
                   {property.imageUrls.length}
@@ -1157,7 +1157,7 @@ export function PropertyApplicationShell({
               <button
                 type="button"
                 onClick={() => setIsGalleryOpen(false)}
-                className="grid size-10 cursor-pointer place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/18 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-white/30"
+                className="grid size-10 cursor-pointer place-items-center rounded-full bg-app-surface/10 text-app-inverse transition-colors hover:bg-app-surface/18 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-app-surface/30"
                 aria-label="Fechar galeria"
               >
                 <X className="size-5" />
@@ -1177,7 +1177,7 @@ export function PropertyApplicationShell({
                   <button
                     type="button"
                     onClick={showPreviousImage}
-                    className="absolute left-4 top-1/2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/12 text-white backdrop-blur-xl transition-colors hover:bg-white/22 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-white/30"
+                    className="absolute left-4 top-1/2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-app-surface/12 text-app-inverse backdrop-blur-xl transition-colors hover:bg-app-surface/22 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-app-surface/30"
                     aria-label="Fotografia anterior"
                   >
                     <ChevronLeft className="size-6" />
@@ -1185,7 +1185,7 @@ export function PropertyApplicationShell({
                   <button
                     type="button"
                     onClick={showNextImage}
-                    className="absolute right-4 top-1/2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/12 text-white backdrop-blur-xl transition-colors hover:bg-white/22 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-white/30"
+                    className="absolute right-4 top-1/2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-app-surface/12 text-app-inverse backdrop-blur-xl transition-colors hover:bg-app-surface/22 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-app-surface/30"
                     aria-label="Fotografia seguinte"
                   >
                     <ChevronRight className="size-6" />
@@ -1201,9 +1201,9 @@ export function PropertyApplicationShell({
                   type="button"
                   onClick={() => setSelectedImageIndex(index)}
                   className={cn(
-                    "relative h-20 w-28 shrink-0 cursor-pointer overflow-hidden rounded-2xl bg-white/10 transition-all focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-white/30",
+                    "relative h-20 w-28 shrink-0 cursor-pointer overflow-hidden rounded-2xl bg-app-surface/10 transition-all focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-app-surface/30",
                     selectedImageIndex === index
-                      ? "ring-2 ring-primary ring-offset-2 ring-offset-slate-950"
+                      ? "ring-2 ring-primary ring-offset-2 ring-offset-app-overlay"
                       : "opacity-70 hover:opacity-100"
                   )}
                 >
